@@ -1,0 +1,157 @@
+{
+  "note": "Accepted CRAP debt, recorded per function. The gate fails on any offender that is not recorded here, and on any recorded function whose complexity rose above the value below: debt may only shrink. A recorded function that is no longer over the threshold is reported as stale so its entry gets deleted. Raise a complexity value deliberately when the function genuinely must grow; that is a review decision, not a build fix.",
+  "entries": [
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "handleControl",
+      "complexity": 9,
+      "crap": 90,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "The PTY attachment transport has no test of its own: sandbox-terminal.test.tsx stubs it, so this function scores at 0% coverage. Cover it or split it, then delete this entry."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "onOpen",
+      "complexity": 8,
+      "crap": 72,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage, so CRAP is complexity squared."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api",
+      "name": "toSessionInfo",
+      "complexity": 6,
+      "crap": 42,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api",
+      "name": "attachPtySession",
+      "complexity": 4,
+      "crap": 20,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api",
+      "name": "decodeBinaryFrame",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "constructor",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "onMessage",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "parseControl",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "write",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "close",
+      "complexity": 4,
+      "crap": 20,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.bash-service.interactive-bash-session.InteractiveBashSession",
+      "name": "execute",
+      "complexity": 23,
+      "crap": 29.5011,
+      "file": "src/api/bash-service/interactive-bash-session.ts",
+      "reason": "One method handles prompting, sentinel framing and both output kinds at 76.9% coverage. Splitting it is the fix; covering more will not bring 23 under 10."
+    },
+    {
+      "namespace": "hooks.use-terminal",
+      "name": "useTerminal",
+      "complexity": 45,
+      "crap": 64.6005,
+      "file": "src/hooks/use-terminal.ts",
+      "reason": "One hook owns replay, rendering, size fitting and input handling. At complexity 45 the CRAP floor is 45 even fully covered, so this needs splitting."
+    },
+    {
+      "namespace": "hooks.use-terminal",
+      "name": "canFitTerminal",
+      "complexity": 8,
+      "crap": 16,
+      "file": "src/hooks/use-terminal.ts",
+      "reason": "50% coverage: the branch that decides whether the terminal fits is untested."
+    },
+    {
+      "namespace": "hooks.use-interactive-bash",
+      "name": "useInteractiveBash",
+      "complexity": 9,
+      "crap": 19.125,
+      "file": "src/hooks/use-interactive-bash.ts",
+      "reason": "50% coverage: the reconnect path is untested."
+    },
+    {
+      "namespace": "components.features.command-menu.command-menu",
+      "name": "CommandMenu",
+      "complexity": 38,
+      "crap": 38.0509,
+      "file": "src/components/features/command-menu/command-menu.tsx",
+      "reason": "Component JSX: every && is a branch and coverage is already 96.7%, so CRAP cannot fall below the complexity. Needs extracting sub-components."
+    },
+    {
+      "namespace": "components.features.sidebar.sidebar-rail-body",
+      "name": "SidebarRailBody",
+      "complexity": 32,
+      "crap": 32.6232,
+      "file": "src/components/features/sidebar/sidebar-rail-body.tsx",
+      "reason": "Component JSX at 91.5% coverage: the score is complexity, so extraction is the fix."
+    },
+    {
+      "namespace": "components.features.terminal.terminal",
+      "name": "Terminal",
+      "complexity": 20,
+      "crap": 20.5487,
+      "file": "src/components/features/terminal/terminal.tsx",
+      "reason": "Component JSX at 88.9% coverage: the score is complexity, so extraction is the fix."
+    },
+    {
+      "namespace": "utils.terminal-input",
+      "name": "typeKeys",
+      "complexity": 11,
+      "crap": 11.0207,
+      "file": "src/utils/terminal-input.ts",
+      "reason": "Complexity 11 at 94.4% coverage: fully covering it would still score 11, so the key handling needs splitting."
+    },
+    {
+      "namespace": "utils.websocket-url",
+      "name": "extractBaseHost",
+      "complexity": 11,
+      "crap": 11,
+      "file": "src/utils/websocket-url.ts",
+      "reason": "Complexity 11 at 100% coverage: fully covered and still over the threshold, so this one can only be fixed by splitting."
+    }
+  ]
+}

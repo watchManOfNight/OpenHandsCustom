@@ -15,11 +15,12 @@
 // skipped, so the gate never fails on a machine without them.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import process from "node:process";
 
+import { describe, loadBaseline, parseEntries, partition } from "./gates/crap-debt.mjs";
 import { describeAge, readCoverageState } from "./gates/coverage.mjs";
 
 const CRAP_THRESHOLD = 10;
@@ -36,6 +37,9 @@ const TEST_FILE = /\.(test|spec)\.tsx?$|__tests__\//;
 // `npm run test:coverage` writes the first one; crapper writes the second when
 // it has to produce coverage itself. Either can be what a score was made from.
 const REPORT_CANDIDATES = ["coverage/lcov.info", "target/coverage/typescript/lcov.info"];
+// Recorded technical debt: see the note inside the file for the rules.
+const BASELINE_FILE = path.join(import.meta.dirname, "gates", "crap-baseline.json");
+const CRAP_EDN = path.join(".metrics", "crap.edn");
 
 function git(args) {
   return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" })
@@ -134,6 +138,27 @@ export function explainCoverage({ output, report, runStartedAt = 0 }) {
   };
 }
 
+/** Score the offenders against the recorded debt, or null when there is no report to read. */
+function recordedDebt() {
+  let edn;
+  try {
+    edn = readFileSync(path.join(REPO_ROOT, CRAP_EDN), "utf8");
+  } catch {
+    return null;
+  }
+  const entries = parseEntries(edn);
+  if (entries.length === 0) return null;
+
+  const result = partition({ entries, baseline: loadBaseline(BASELINE_FILE), threshold: CRAP_THRESHOLD });
+  for (const line of describe(result, {
+    threshold: CRAP_THRESHOLD,
+    baselinePath: path.relative(REPO_ROOT, BASELINE_FILE),
+  })) {
+    console.log(line);
+  }
+  return result;
+}
+
 function crap(files) {
   const binary = tool("crapper");
   if (!binary) return REQUIRE_TOOLS ? 1 : 0;
@@ -169,12 +194,30 @@ function crap(files) {
   });
   if (correction) console.warn(correction.message);
 
+  const debt = recordedDebt();
+
   // crapper exits 2 when the worst score is over the threshold.
   if (status === 2) {
-    console.error(
-      `ub-gate: CRAP over ${CRAP_THRESHOLD} in a changed file. Split the function or cover it.`,
+    if (debt === null) {
+      // Without the entries nothing can be matched against the recorded debt, and
+      // reporting success would be reporting on a check that did not happen.
+      console.error(
+        `ub-gate: coverage is over CRAP ${CRAP_THRESHOLD} but ${CRAP_EDN} could not be read, so no debt can be verified. Failing closed.`,
+      );
+      return 1;
+    }
+    const unrecorded = debt.unexpected.length;
+    const grown = debt.grown.length;
+    if (unrecorded > 0 || grown > 0) {
+      console.error(
+        `ub-gate: ${unrecorded} unrecorded and ${grown} grown function(s) over CRAP ${CRAP_THRESHOLD}. Split the function, cover it, or record the debt with a reason in ${path.relative(REPO_ROOT, BASELINE_FILE)}.`,
+      );
+      return 1;
+    }
+    console.log(
+      `ub-gate: every function over CRAP ${CRAP_THRESHOLD} is recorded debt in ${path.relative(REPO_ROOT, BASELINE_FILE)}; nothing new was added.`,
     );
-    return 1;
+    return 0;
   }
   return status === 0 ? 0 : 1;
 }
