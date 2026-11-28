@@ -33,23 +33,42 @@ permissions:
   packages: write
 
 env:
-  # The image belongs to whoever owns this repository: `openhands` upstream, and
-  # the fork's owner when the same workflow runs in a fork. A push can only
-  # write to the owner's own GHCR namespace, so a hardcoded `openhands` name
-  # fails in a fork with `denied: permission_denied: The requested installation
-  # does not exist` — after a successful login, which is what makes it
-  # confusing. `inputs.image` still overrides it for a one-off publish elsewhere.
-  IMAGE: ${{ inputs.image != '' && inputs.image || format('ghcr.io/{0}/agent-canvas', github.repository_owner) }}
   # Use the PR head SHA for PR events so tags point at the actual code.
   RELEVANT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   RELEVANT_REF: ${{ github.head_ref != '' && format('refs/heads/{0}', github.head_ref) || github.ref }}
 
 jobs:
+  # The image name belongs to whoever owns this repository: `openhands` upstream,
+  # and the fork's owner in a fork. A push can only write to the owner's own
+  # GHCR namespace, so a hardcoded `openhands` name fails in a fork — after a
+  # successful login, with
+  #   denied: permission_denied: The requested installation does not exist
+  # It also has to be lowercase. `github.repository_owner` keeps the account's
+  # capitalisation and GHCR rejects an uppercase repository name with
+  #   invalid tag "...": repository name must be lowercase
+  # Expressions have no lowercase function, so the name is resolved once here
+  # and every job that names the image consumes the output.
+  resolve-image:
+    name: Resolve image name
+    runs-on: ubuntu-24.04
+    outputs:
+      image: ${{ steps.name.outputs.image }}
+    steps:
+      - name: Lowercase the image name
+        id: name
+        env:
+          OWNER: ${{ github.repository_owner }}
+          OVERRIDE: ${{ inputs.image }}
+        run: |
+          name="${OVERRIDE:-ghcr.io/${OWNER}/agent-canvas}"
+          echo "image=${name,,}" >> "$GITHUB_OUTPUT"
+
   # ═══════════════════════════════════════════════════════════════════════════
   # Build & Push (per-architecture, native runners)
   # ═══════════════════════════════════════════════════════════════════════════
   build-and-push-image:
     name: Build & Push (${{ matrix.arch }})
+    needs: resolve-image
     # Skip fork PRs — they cannot authenticate to GHCR.
     if: >
       github.event_name == 'push' ||
@@ -72,6 +91,7 @@ jobs:
     env:
       ARCH: ${{ matrix.arch }}
       PLATFORM: ${{ matrix.platform }}
+      IMAGE: ${{ needs.resolve-image.outputs.image }}
 
     steps:
       - name: Checkout
@@ -277,7 +297,9 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════════
   merge-manifests:
     name: Merge Multi-Arch Manifests
-    needs: build-and-push-image
+    needs: [build-and-push-image, resolve-image]
+    env:
+      IMAGE: ${{ needs.resolve-image.outputs.image }}
     if: >
       github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
@@ -392,9 +414,11 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════════
   consolidate-build-info:
     name: Consolidate Build Information
-    needs: [build-and-push-image, merge-manifests]
+    needs: [build-and-push-image, merge-manifests, resolve-image]
     if: github.event_name == 'pull_request' && always() && (needs.build-and-push-image.result == 'success' || needs.build-and-push-image.result == 'failure')
     runs-on: ubuntu-24.04
+    env:
+      IMAGE: ${{ needs.resolve-image.outputs.image }}
     outputs:
       build_summary: ${{ steps.consolidate.outputs.build_summary }}
 
@@ -492,9 +516,11 @@ jobs:
   # ═══════════════════════════════════════════════════════════════════════════
   update-pr-description:
     name: Update PR description with Docker image
-    needs: consolidate-build-info
+    needs: [consolidate-build-info, resolve-image]
     if: github.event_name == 'pull_request' && needs.consolidate-build-info.result == 'success'
     runs-on: ubuntu-24.04
+    env:
+      IMAGE: ${{ needs.resolve-image.outputs.image }}
     permissions:
       contents: read
       pull-requests: write
