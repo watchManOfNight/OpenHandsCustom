@@ -14,10 +14,16 @@ name: Gates
 
 on:
   pull_request:
+  # Also runnable by hand. Without this the only way to see the gate work is to
+  # open a PR, and the gate is the thing under review. A dispatch against the
+  # default branch runs every gate, because the change against it is empty and
+  # the plan is fail-closed.
+  workflow_dispatch:
 
 concurrency:
-  # One run per PR; a new push cancels the superseded run.
-  group: gates-${{ github.event.pull_request.number }}
+  # One run per PR; a new push cancels the superseded run. A manual dispatch has
+  # no PR number, so it gets its own group instead of an empty one.
+  group: gates-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -51,7 +57,9 @@ jobs:
       - name: Plan gates from the changed files
         id: plan
         env:
-          BASE_REF: ${{ github.base_ref }}
+          # On a dispatch there is no base branch; compare against the default
+          # branch so a manual run reports every gate rather than an empty plan.
+          BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           # fetch-depth: 0 already brings the base history; re-fetching the base
