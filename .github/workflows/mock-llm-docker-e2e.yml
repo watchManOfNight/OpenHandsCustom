@@ -90,8 +90,10 @@ jobs:
             echo "tag=$DOCKER_IMAGE_INPUT" >> "$GITHUB_OUTPUT"
           else
             SHORT_SHA=$(echo "${{ steps.ctx.outputs.sha }}" | cut -c1-7)
-            # Use the amd64-specific tag (always pushed by the Docker workflow).
-            echo "tag=ghcr.io/openhands/agent-canvas:sha-${SHORT_SHA}-amd64" >> "$GITHUB_OUTPUT"
+            # Use the amd64-specific tag (always pushed by the Docker workflow). The
+            # namespace is the repository owner, matching where that workflow
+            # publishes: `openhands` upstream, the fork's owner in a fork.
+            echo "tag=ghcr.io/${{ github.repository_owner }}/agent-canvas:sha-${SHORT_SHA}-amd64" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Log in to GHCR
