@@ -165,6 +165,12 @@ jobs:
       - name: CRAP and duplication on changed sources
         id: crap
         if: always() && steps.plan.outputs.crap == 'true'
+        # The same base as the plan step. Each step gets its own environment, so
+        # `BASE_REF` from the plan step is not in scope here: without it
+        # `set -u` aborts the step with "BASE_REF: unbound variable" on every
+        # change that selects this gate.
+        env:
+          BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           # ub-gate only passes --use-existing-coverage to crapper when
