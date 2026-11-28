@@ -1,0 +1,140 @@
+name: openhands-wsl
+
+services:
+  init:
+    image: openhands-custom-control-plane:local
+    pull_policy: never
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - casdoor-data:/data
+      - type: bind
+        source: /opt/openhands
+        target: /shared
+        bind:
+          create_host_path: true
+    entrypoint: [node, -e]
+    command:
+      - "const fs=require('node:fs');fs.chownSync('/data',1000,1000);fs.mkdirSync('/shared/users',{recursive:true,mode:0o700})"
+
+  casdoor:
+    image: ${CASDOOR_IMAGE:?Run the deployment preparation script first}
+    container_name: openhands-casdoor
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${CASDOOR_PORT}:8000"
+    env_file:
+      - ${BOOTSTRAP_DIR}/casdoor.env
+    environment:
+      initAdminPassword: ${CASDOOR_ADMIN_PASSWORD:?Set CASDOOR_ADMIN_PASSWORD in .env.deployment or the shell}
+    volumes:
+      - type: bind
+        source: ${BOOTSTRAP_DIR}
+        target: /bootstrap
+        read_only: true
+      - casdoor-data:/data
+      - casdoor-sessions:/tmp
+    networks: [control]
+
+  frontend:
+    image: openhands-custom-frontend:local
+    container_name: openhands-custom-frontend
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+      args:
+        VITE_BASE_PATH: ${CANVAS_BASE_PATH}
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    command: [--base-path, "${CANVAS_BASE_PATH}", --auth-required]
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3001${CANVAS_BASE_PATH}/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [control]
+
+  gateway:
+    image: openhands-custom-control-plane:local
+    container_name: openhands-control-plane
+    build:
+      context: .
+      dockerfile: docker/control-plane/Dockerfile
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      casdoor:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CANVAS_PORT}:8000"
+    environment:
+      OIDC_INTERNAL_ORIGIN: http://openhands-casdoor:8000
+      # "root" runs each user sandbox as uid 0 with the capabilities package
+      # management needs, so `sudo`/`apt-get` work inside a sandbox. Unset
+      # keeps the isolated default: unprivileged user, no capabilities.
+      SANDBOX_ROOT_ACCESS: ${SANDBOX_ROOT_ACCESS:-}
+    volumes:
+      - type: bind
+        source: ${BOOTSTRAP_DIR}/client.json
+        target: /bootstrap/client.json
+        read_only: true
+      - /opt/openhands:/opt/openhands
+      - /var/run/docker.sock:/var/run/docker.sock
+      - control-state:/var/lib/openhands-control-plane
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "require('node:http').get({host:'127.0.0.1',port:8000,path:'/health',headers:{host:'localhost:${CANVAS_PORT}'}},r=>{r.resume();process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      control:
+        gw_priority: 1
+
+  sandbox-image:
+    profiles: [build]
+    image: openhands-custom-sandbox:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.sandbox
+      args:
+        AGENT_SERVER_IMAGE: ${AGENT_SERVER_IMAGE}
+    entrypoint: [/bin/true]
+    network_mode: none
+
+networks:
+  control:
+    external: true
+    name: openhands-control
+
+volumes:
+  casdoor-data:
+    external: true
+    name: openhands-casdoor-data
+  casdoor-sessions:
+    external: true
+    name: openhands-casdoor-sessions
+  control-state:
+    external: true
+    name: openhands-control-plane-state

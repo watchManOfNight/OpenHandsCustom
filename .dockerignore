@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+**/node_modules/
 
 # Build outputs (rebuilt in Docker)
 build/
@@ -9,8 +10,10 @@ dist/
 .git/
 .github/
 .openhands/
+.openhands-deployment/
 .agents/
 .pr/
+.tmp/
 
 # Test files
 __tests__/

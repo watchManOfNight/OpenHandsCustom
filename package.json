@@ -93,7 +93,7 @@
     "test:e2e:mock-llm": "playwright test --config=playwright.mock-llm.config.ts",
     "test:e2e:mock-llm:docker": "playwright test --config=playwright.mock-llm-docker.config.ts",
     "test:e2e:bind-policy": "playwright test --config=playwright.bind-policy.config.ts",
-    "test:coverage": "npm run make-i18n && vitest run --coverage",
+    "test:coverage": "npm run make-i18n && vitest run --coverage --coverage.reportOnFailure=true",
     "test:mutation": "npm run make-i18n && stryker run",
     "test:mutation:diff": "npm run make-i18n && node scripts/stryker-diff.mjs",
     "test:mutation:incremental": "npm run make-i18n && stryker run --incremental",
@@ -119,7 +119,14 @@
     "build:desktop:universal": "npm run build:app && cross-env ELECTRON_ARCH=universal node scripts/download-uv.mjs && cross-env ELECTRON_ARCH=universal node scripts/download-node.mjs && cross-env ELECTRON_ARCH=universal electron-builder --config electron-builder.config.mjs --publish never",
     "download-uv": "node scripts/download-uv.mjs",
     "download-node": "node scripts/download-node.mjs",
-    "generate-icons": "node scripts/generate-icons.mjs"
+    "generate-icons": "node scripts/generate-icons.mjs",
+    "deploy:wsl": "node scripts/deploy-wsl.mjs",
+    "deploy:wsl:fast": "node scripts/deploy-wsl.mjs up --skip-build",
+    "deploy:wsl:status": "node scripts/deploy-wsl.mjs status",
+    "deploy:wsl:verify": "node scripts/deploy-wsl.mjs verify",
+    "test:deploy:wsl": "node --test --test-isolation=none docker/checks/*.unit.mjs",
+    "ub:gate": "node scripts/ub-gate.mjs",
+    "ub:mutate": "node scripts/ub-gate.mjs mutate"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx,js}": [

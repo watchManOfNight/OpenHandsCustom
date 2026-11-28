@@ -1,0 +1,372 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多沙箱 + 可插拔沙箱后端（Docker 容器 / K8s Pod）—— 设计提案</title>
+<style>
+  :root{
+    --fg:#1a1a1a; --muted:#5a5a5a; --subtle:#8a8a82;
+    --bg:#fdfdfb; --card:#ffffff; --elevated:#f7f6f1;
+    --accent:#2b4eaa; --accent-soft:#e6ecfa;
+    --rule:#e2e2dc; --rule-strong:#bdbcb4;
+    --code-bg:#f3f1ec; --warn:#b25b0e; --ok:#2f7a3a; --crit:#a02020;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box} html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+  body{line-height:1.6;font-size:16px}
+  .wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1180px;margin:0 auto;padding:32px 28px 96px}
+  nav.toc{position:sticky;top:24px;align-self:start;font-size:13px}
+  nav.toc h2{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  nav.toc ol{list-style:none;padding:0;margin:0;counter-reset:toc}
+  nav.toc li{counter-increment:toc;margin:4px 0}
+  nav.toc li::before{content:counter(toc) ". ";color:var(--muted)}
+  nav.toc a{color:var(--fg);text-decoration:none} nav.toc a:hover{color:var(--accent)}
+  header.title{border-bottom:1px solid var(--rule);padding-bottom:22px;margin-bottom:28px}
+  header.title .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  header.title h1{font-size:32px;margin:6px 0 4px;letter-spacing:-.01em}
+  header.title .sub{color:var(--muted);max-width:760px}
+  h2{font-size:22px;margin:44px 0 10px} h2 .num{color:var(--muted);font-weight:500;margin-right:8px}
+  h3{font-size:16px;margin:22px 0 8px}
+  code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:3px}
+  pre{font-family:var(--mono);font-size:13px;background:var(--code-bg);padding:14px 16px;border-radius:6px;overflow-x:auto;border:1px solid var(--rule)}
+  pre code{background:transparent;padding:0}
+  .kw{color:#7048a8}.str{color:var(--ok)}.com{color:var(--subtle);font-style:italic}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+  th{font-weight:600;background:var(--code-bg)}
+  .callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;margin:14px 0;border-radius:0 4px 4px 0;font-size:14.5px}
+  .callout.warn{border-color:var(--warn);background:#fbf1e6} .callout.note{border-color:var(--muted);background:#f3f1ec}
+  .fig{margin:18px 0 22px}
+  .fig svg{display:block;max-width:100%;height:auto;background:#fff;border:1px solid var(--rule);border-radius:6px}
+  .fig figcaption{font-size:13px;color:var(--muted);margin-top:6px;text-align:center}
+  a.src{font-family:var(--mono);font-size:12px;color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}
+  details{border:1px solid var(--rule);border-radius:6px;margin:12px 0}
+  details>summary{cursor:pointer;padding:8px 12px;color:var(--muted);font-size:13px;list-style:none}
+  details>summary::-webkit-details-marker{display:none}
+  details>summary::before{content:"▸ "} details[open]>summary::before{content:"▾ "}
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media(max-width:760px){.wrap{grid-template-columns:1fr}.ba{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+  <nav class="toc"><h2>Contents</h2><ol>
+    <li><a href="#sec1">现状：1 用户 = 1 Docker 沙箱</a></li>
+    <li><a href="#sec2">目标：1 用户 = N 沙箱（可插拔后端）</a></li>
+    <li><a href="#sec3">业界参照与复用结论</a></li>
+    <li><a href="#sec4">两个 Provider 的生命周期边界</a></li>
+    <li><a href="#sec5">API / 接口 变化</a></li>
+    <li><a href="#sec6">路由与鉴权键的变化</a></li>
+    <li><a href="#sec7">前端改动</a></li>
+    <li><a href="#sec8">隔离语义按 Provider 分叉</a></li>
+    <li><a href="#sec9">文件改动清单</a></li>
+    <li><a href="#sec10">待定决策与风险</a></li>
+  </ol></nav>
+  <main>
+    <header class="title">
+      <div class="eyebrow">设计提案 · Design proposal</div>
+      <h1>多沙箱 + 可插拔沙箱后端：Docker 容器 / K8s Pod</h1>
+      <p class="sub">把 WSL 多用户控制面从"每用户一个 Docker 沙箱"泛化为"每用户多个沙箱，沙箱后端可插拔"。
+      沙箱既可以是控制面自己创建管理的 Docker 容器，也可以是外部创建、OpenHands 只注册不管理的 K8s Pod。
+      每个沙箱仍是一个 agent-server，承载多个会话。</p>
+    </header>
+
+    <div class="callout">
+      ★ <b>核心结论</b>：现有 <code>TenantSandboxes</code>（<a class="src" href="https://github.com/watchManOfNight/OpenHandsCustom/blob/main/docker/control-plane/tenants.mjs#L24">tenants.mjs:24</a>）
+      把"Docker 编排 + 1:1 租户绑定"焊死在一个类里。目标是把两者拆开：<b>一个生命周期无关的沙箱注册表</b> +
+      <b>一个可插拔的 Provider 接口</b>。DockerProvider 管生命周期（现状逻辑迁移），K8sPodProvider
+      只管"注册/注销 + 使用/不使用"，<b>完全不管 pod 生命周期</b>。改动集中在
+      <code>docker/control-plane/</code> 与前端 backend 层，不动 SDK、不动 agent-server。
+    </div>
+
+    <section id="sec1">
+      <h2><span class="num">1</span>现状：1 用户 = 1 Docker 沙箱</h2>
+      <details><summary>Sources</summary>
+        <code>docker/control-plane/tenants.mjs</code> · <code>docker/control-plane/server.mjs</code> ·
+        <code>docker/sandbox-mounts.mjs</code> · <code>docker/control-plane/sessions.mjs</code> ·
+        <code>docs/WSL_MULTIUSER_DEPLOYMENT.md:101-109</code>
+      </details>
+
+      <figure class="fig">
+        <svg viewBox="0 0 960 360" role="img" aria-labelledby="f1-t f1-d">
+          <title id="f1-t">现状：每用户一个 Docker 沙箱</title>
+          <desc id="f1-d">网关按 tenantId 懒创建并复用唯一一个 Docker 容器，该容器内 agent-server 承载多会话。</desc>
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="var(--subtle)"/></marker>
+            <style>
+              .box{fill:var(--code-bg);stroke:var(--subtle);stroke-width:1.4}
+              .t{font:700 13px var(--sans);fill:var(--muted)} .d{font:11.5px var(--mono);fill:var(--subtle)}
+              .subj{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+              .subj-t{font:800 13px var(--sans);fill:var(--accent)} .subj-d{font:11.5px var(--mono);fill:var(--fg)}
+              .edge{stroke:var(--subtle);stroke-width:1.5;fill:none}
+            </style>
+          </defs>
+          <g>
+            <rect class="box" x="30" y="120" width="150" height="70" rx="6"/>
+            <text class="t" x="105" y="150" text-anchor="middle">浏览器（每用户）</text>
+            <text class="d" x="105" y="170" text-anchor="middle">u-&lt;tenant&gt;.localhost</text>
+          </g>
+          <g>
+            <rect class="subj" x="250" y="120" width="230" height="70" rx="6"/>
+            <text class="subj-t" x="365" y="148" text-anchor="middle">gateway server.mjs</text>
+            <text class="subj-d" x="365" y="168" text-anchor="middle">Casdoor OIDC + 路由 · server.mjs:241</text>
+          </g>
+          <g>
+            <rect class="box" x="580" y="120" width="190" height="70" rx="6"/>
+            <text class="t" x="675" y="148" text-anchor="middle">TenantSandboxes.ensure()</text>
+            <text class="d" x="675" y="168" text-anchor="middle">Docker socket · tenants.mjs:24</text>
+          </g>
+          <g>
+            <rect class="box" x="30" y="250" width="150" height="70" rx="6"/>
+            <text class="t" x="105" y="278" text-anchor="middle">每用户 1 个沙箱容器</text>
+            <text class="d" x="105" y="298" text-anchor="middle">oh-sandbox-&lt;tenantId&gt;</text>
+          </g>
+          <g>
+            <rect class="box" x="250" y="250" width="230" height="70" rx="6"/>
+            <text class="t" x="365" y="278" text-anchor="middle">agent-server</text>
+            <text class="d" x="365" y="298" text-anchor="middle">OH_CONVERSATIONS_PATH · tenants.mjs:118</text>
+          </g>
+          <g>
+            <rect class="box" x="580" y="250" width="190" height="70" rx="6"/>
+            <text class="t" x="675" y="278" text-anchor="middle">会话 A / B / C …</text>
+            <text class="d" x="675" y="298" text-anchor="middle">同一 agent-server 内</text>
+          </g>
+          <path class="edge" d="M180,155 L250,155" marker-end="url(#arr)"/>
+          <path class="edge" d="M480,155 L580,155" marker-end="url(#arr)"/>
+          <path class="edge" d="M675,190 L675,250" marker-end="url(#arr)"/>
+          <path class="edge" d="M580,285 L480,285" marker-end="url(#arr)"/>
+          <path class="edge" d="M250,285 L180,285" marker-end="url(#arr)"/>
+        </svg>
+        <figcaption>Fig 1 · 现状：<code>tenantId</code> 是唯一键，<code>ensure(tenantId)</code> 永远返回同一个容器，网关把所有 <code>/api/*</code> 都转发到它。</figcaption>
+      </figure>
+
+      <p>现状的关键约束（都有代码锚点）：</p>
+      <table>
+        <tr><th>维度</th><th>现状行为</th><th>位置</th></tr>
+        <tr><td>键</td><td><code>tenantId = sha256([issuer, sub])</code>，一个 Casdoor 账号一个</td><td><a class="src" href="https://github.com/watchManOfNight/OpenHandsCustom/blob/main/docker/sandbox-mounts.mjs#L9">sandbox-mounts.mjs:9</a></td></tr>
+        <tr><td>沙箱创建</td><td>按 <code>tenantId</code> 建/复用容器，名字 <code>oh-sandbox-&lt;tenantId&gt;</code>，网络 <code>oh-tenant-&lt;tenantId&gt;</code></td><td><a class="src" href="https://github.com/watchManOfNight/OpenHandsCustom/blob/main/docker/control-plane/tenants.mjs#L69">tenants.mjs:69-70</a></td></tr>
+        <tr><td>凭据</td><td>每租户随机 <code>apiKey</code> + <code>encryptionKey</code>，存 <code>${tenantId}.json</code></td><td><a class="src" href="https://github.com/watchManOfNight/OpenHandsCustom/blob/main/docker/control-plane/tenants.mjs#L60">tenants.mjs:60-61</a></td></tr>
+        <tr><td>路由</td><td><code>ensure(tenantId)</code> → <code>proxy.web(…, { target: sandbox.target })</code></td><td><a class="src" href="https://github.com/watchManOfNight/OpenHandsCustom/blob/main/docker/control-plane/server.mjs#L241">server.mjs:241,255</a></td></tr>
+        <tr><td>隔离</td><td>bind mount + tmpfs 遮蔽 <code>/opt/openhands/users</code>，非 root，drop caps</td><td><a class="src" href="https://github.com/watchManOfNight/OpenHandsCustom/blob/main/docker/sandbox-mounts.mjs#L48">sandbox-mounts.mjs:48-67</a></td></tr>
+      </table>
+      <p class="callout note">ⓘ 用户:沙箱 = 1:1 是<b>网关硬编码</b>的：容器名、网络名、state 文件、工作区路径全按 <code>tenantId</code> 单一命名，没有"第二个沙箱"的键位。</p>
+    </section>
+
+    <section id="sec2">
+      <h2><span class="num">2</span>目标：1 用户 = N 沙箱（可插拔后端）</h2>
+      <details><summary>Sources</summary>
+        <code>docker/control-plane/tenants.mjs</code>（现状，待拆）· <code>src/api/backend-registry/types.ts</code>（前端已 1:N）·
+        <code>.tmp/software-agent-sdk/…/S18-workspace-backends.md</code>（SDK 已有 K8s workspace backend）
+      </details>
+
+      <figure class="fig">
+        <svg viewBox="0 0 960 460" role="img" aria-labelledby="f2-t f2-d">
+          <title id="f2-t">目标：注册表 + 可插拔 Provider</title>
+          <desc id="f2-d">用户到沙箱变为 1:N；SandboxRegistry 是公共核心，DockerProvider 管生命周期，K8sPodProvider 只管注册与使用。</desc>
+          <defs>
+            <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="var(--subtle)"/></marker>
+            <marker id="a2chg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="var(--warn)"/></marker>
+            <linearGradient id="subj2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".10"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".02"/></linearGradient>
+            <style>
+              .existing{fill:var(--code-bg);stroke:var(--subtle);stroke-width:1.4;stroke-dasharray:5 3}
+              .ex-t{font:700 13px var(--sans);fill:var(--muted)} .ex-d{font:11.5px var(--mono);fill:var(--subtle)}
+              .new{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+              .new-t{font:800 13px var(--sans);fill:var(--accent)} .new-d{font:11.5px var(--mono);fill:var(--fg)}
+              .subjwash{fill:url(#subj2);stroke:var(--accent);stroke-width:2}
+              .edge{stroke:var(--subtle);stroke-width:1.5;stroke-dasharray:5 3;fill:none}
+              .edge-chg{stroke:var(--warn);stroke-width:1.8;fill:none;stroke-dasharray:5 3}
+            </style>
+          </defs>
+          <g>
+            <rect class="existing" x="30" y="180" width="150" height="64" rx="6"/>
+            <text class="ex-t" x="105" y="208" text-anchor="middle">浏览器（每用户）</text>
+            <text class="ex-d" x="105" y="226" text-anchor="middle">按用户+沙箱路由</text>
+          </g>
+          <g>
+            <rect class="existing" x="240" y="180" width="200" height="64" rx="6"/>
+            <text class="ex-t" x="340" y="208" text-anchor="middle">gateway server.mjs</text>
+            <text class="ex-d" x="340" y="226" text-anchor="middle">OIDC + 鉴权 · 键变为 (tenant, sandbox)</text>
+          </g>
+          <g>
+            <rect class="subjwash" x="500" y="60" width="230" height="70" rx="6"/>
+            <text class="new-t" x="615" y="90" text-anchor="middle">SandboxRegistry（新）</text>
+            <text class="new-d" x="615" y="110" text-anchor="middle">(tenantId, sandboxId) → {target, key, status}</text>
+          </g>
+          <g>
+            <rect class="new" x="500" y="180" width="230" height="64" rx="6"/>
+            <text class="new-t" x="615" y="208" text-anchor="middle">SandboxProvider 接口（新）</text>
+            <text class="new-d" x="615" y="226" text-anchor="middle">attach / detach</text>
+          </g>
+          <g>
+            <rect class="new" x="140" y="320" width="200" height="80" rx="6"/>
+            <text class="new-t" x="240" y="348" text-anchor="middle">DockerProvider</text>
+            <text class="new-d" x="240" y="368" text-anchor="middle">管生命周期（现状逻辑迁移）</text>
+            <text class="new-d" x="240" y="384" text-anchor="middle">create/start/stop · tenants.mjs</text>
+          </g>
+          <g>
+            <rect class="new" x="620" y="320" width="200" height="80" rx="6"/>
+            <text class="new-t" x="720" y="348" text-anchor="middle">K8sPodProvider</text>
+            <text class="new-d" x="720" y="368" text-anchor="middle">只管注册/使用，不管生命周期</text>
+            <text class="new-d" x="720" y="384" text-anchor="middle">发现源取连接信息</text>
+          </g>
+          <g>
+            <rect class="existing" x="430" y="320" width="120" height="80" rx="6"/>
+            <text class="ex-t" x="490" y="352" text-anchor="middle">沙箱 1..N</text>
+            <text class="ex-d" x="490" y="372" text-anchor="middle">agent-server</text>
+            <text class="ex-d" x="490" y="388" text-anchor="middle">会话 A/B/C…</text>
+          </g>
+          <path class="edge" d="M180,212 L240,212" marker-end="url(#a2)"/>
+          <path class="edge-chg" d="M440,212 L500,212" marker-end="url(#a2chg)"/>
+          <path class="edge-chg" d="M615,130 L615,180" marker-end="url(#a2chg)"/>
+          <path class="edge-chg" d="M500,212 L500,250 L240,250 L240,320" marker-end="url(#a2chg)"/>
+          <path class="edge-chg" d="M700,250 L720,320" marker-end="url(#a2chg)"/>
+          <path class="edge" d="M340,320 L430,320" marker-end="url(#a2)"/>
+          <path class="edge" d="M720,320 L550,320" marker-end="url(#a2)"/>
+        </svg>
+        <figcaption>Fig 2 · 目标：<b>实线橙色</b> = 新增/变化（注册表、Provider 接口、K8sPodProvider、键变为 <code>tenantId+sandboxId</code>）；<b>虚线灰</b> = 沿用（浏览器、网关、沙箱内 agent-server 多会话）。</figcaption>
+      </figure>
+
+      <p>三个不变量，明确下来：</p>
+      <ol>
+        <li><b>用户 : 沙箱 = 1:N</b> —— 注册表以 <code>(tenantId, sandboxId)</code> 为主键。</li>
+        <li><b>沙箱 : 会话 = 1:M</b> —— 每个沙箱仍是一个 agent-server，多会话隔离不变（会话 ID + 各自工作目录），<b>这条不需要新代码</b>。</li>
+        <li><b>沙箱后端可插拔</b> —— Docker（管生命周期）与 K8s Pod（不管生命周期）并存，通过同一接口接入。</li>
+      </ol>
+    </section>
+
+    <section id="sec3">
+      <h2><span class="num">3</span>业界参照与复用结论</h2>
+      <p>调研结论：本方案的关键构件在开源界已有成熟实现，应<b>复用而非自造</b>。</p>
+      <table>
+        <tr><th>项目</th><th>⭐</th><th>License</th><th>借鉴点</th></tr>
+        <tr><td><a class="src" href="https://github.com/kubernetes-sigs/agent-sandbox">kubernetes-sigs/agent-sandbox</a></td><td>4.6k</td><td>Apache-2.0</td><td>官方 SIG：CRD/controller 管"隔离、有状态、单例"的 agent 沙箱 pod + warm pool</td></tr>
+        <tr><td><a class="src" href="https://github.com/daytonaio/daytona">daytonaio/daytona</a></td><td>71k</td><td>AGPL-3.0</td><td>控制面 + 可插拔 provider/target（Docker/K8s/云）</td></tr>
+        <tr><td><a class="src" href="https://github.com/loft-sh/devpod">loft-sh/devpod</a></td><td>15k</td><td>MPL-2.0</td><td>provider 各自实现同一接口，client-only、BYO infra</td></tr>
+        <tr><td><a class="src" href="https://github.com/coder/coder">coder/coder</a></td><td>17k</td><td>AGPL-3.0</td><td>自托管多租户 workspace + provisioner 模板，1 用户:N workspace</td></tr>
+        <tr><td><a class="src" href="https://github.com/e2b-dev/E2B">e2b-dev/E2B</a></td><td>15k</td><td>Apache-2.0</td><td>AI agent 沙箱运行时（microVM），可自托管</td></tr>
+      </table>
+
+      <div class="callout">
+        ★ <b>结论：K8s pod 连接信息由外部"发现源"提供，OpenHands 不自写 pod 编排。</b>
+        pod 把 agent key / 端口 / 宿主 IP:port 发布到独立平台；早期先写到共享挂载网盘。
+        OpenHands 通过 <code>DiscoverySource.lookup(podId)</code> 现取 <code>{host, port, apiKey}</code>。
+        可选业界复用：<code>kubernetes-sigs/agent-sandbox</code>（Apache-2.0）与 SDK 的
+        <code>AgentSandboxWorkspace</code>（<a class="src" href="https://github.com/OpenHands/software-agent-sdk/blob/main/openhands-workspace/openhands/workspace/agent_sandbox/workspace.py">workspace.py</a>）
+        已有 warm-pool claim 能力，若以后想从"网盘/平台"迁移到"warm pool"，可对接它。
+      </div>
+
+      <p>发现源两种形态：</p>
+      <ol>
+        <li><b>早期 · 共享网盘</b>：<code>SharedDiskDiscovery</code> 读网盘上的 pod 连接信息文件。</li>
+        <li><b>后期 · 平台 API</b>：<code>PlatformApiDiscovery</code> 调平台 API 查询。</li>
+      </ol>
+
+      <p class="callout warn">⚠ <b>License 提醒</b>：Daytona、Coder 是 <b>AGPL-3.0</b>——借鉴架构思想无碍，但<b>内嵌/修改其代码再分发</b>会触发传染性约束。DevPod（MPL-2.0）、agent-sandbox 与 E2B（Apache-2.0）宽松，其中 agent-sandbox 是"对接/复用"最干净的选择。</p>
+    </section>
+
+    <section id="sec4">
+      <h2><span class="num">4</span>两个 Provider 的生命周期边界</h2>
+      <table>
+        <tr><th></th><th>DockerProvider</th><th>K8sPodProvider</th></tr>
+        <tr><td>谁建/删</td><td>OpenHands（Docker socket）</td><td>外部（OpenHands 不管）</td></tr>
+        <tr><td>OpenHands 职责</td><td>完整生命周期 + 注册 + 路由</td><td>只<b>注册/注销</b> + <b>使用/不使用</b> + 路由</td></tr>
+        <tr><td>需要的能力</td><td>Docker socket（<code>docker-api.mjs</code>）</td><td>读发现源（网盘→平台 API），无需 K8s API，不落原始 key</td></tr>
+        <tr><td>隔离策略</td><td><code>sandbox-mounts.mjs</code>（bind + tmpfs 遮蔽）</td><td>pod 自己的 volume / securityContext，OpenHands 不碰</td></tr>
+        <tr><td>pod 死了怎么办</td><td>—</td><td>标记不可达，不重启、不重建</td></tr>
+      </table>
+      <p class="callout warn">⚠ 生命周期边界是这条设计的<b>硬约束</b>：K8sPodProvider 不建、不删、不 pause/resume、不重启 pod。它只维护"哪些 pod 被注册成沙箱、现在用不用"。</p>
+    </section>
+
+    <section id="sec5">
+      <h2><span class="num">5</span>API / 接口 变化</h2>
+      <p>现状接口是单键、单后端：</p>
+      <pre><code><span class="com">// docker/control-plane/tenants.mjs:24</span>
+<span class="kw">async</span> ensure(tenantId, origin) → { target, apiKey }
+  <span class="com">// 内部：建/复用 oh-sandbox-&lt;tenantId&gt; 容器 + oh-tenant-&lt;tenantId&gt; 网络</span>
+  <span class="com">//       写 ${tenantId}.json（apiKey + encryptionKey）</span>
+  <span class="com">//       create → start → 轮询 /health → 返回 target</span></code></pre>
+
+      <p>目标接口拆成"发现源 + 注册表 + Provider"三层：</p>
+      <pre><code><span class="com">// DiscoverySource（新，K8s pod 连接信息来源）</span>
+lookup(podId) → { host, port, apiKey }   <span class="com">// 早期读网盘 / 后期调平台 API</span>
+
+<span class="com">// SandboxRegistry（新，公共核心，生命周期无关）</span>
+resolve(tenantId, sandboxId)        → { target, apiKey }   <span class="com">// 使用：选中并路由</span>
+register(tenantId, sandboxId, ref)  → void                 <span class="com">// 注册：只记 podId，不落 key</span>
+unregister(tenantId, sandboxId)     → void                 <span class="com">// 注销</span>
+list(tenantId)                      → SandboxRef[]         <span class="com">// 该用户的沙箱列表</span>
+
+<span class="com">// SandboxProvider（新，接口）</span>
+attach(tenantId, sandboxId, ref) → { target, apiKey }      <span class="com">// 返回"怎么连"</span>
+detach(tenantId, sandboxId)      → void
+<span class="com">// 生命周期方法仅 DockerProvider；K8sPodProvider 经 DiscoverySource 取连接信息</span></code></pre>
+      <p>兼容性结论：这是控制面内部接口的<b>重构</b>，不涉及 agent-server 的对外 REST/WS 契约。对外路由（<code>/api/*</code>、<code>/sockets/*</code>）保持不变，只是目标选择逻辑变了。</p>
+    </section>
+
+    <section id="sec6">
+      <h2><span class="num">6</span>路由与鉴权键的变化</h2>
+      <table>
+        <tr><th>环节</th><th>现状</th><th>目标</th></tr>
+        <tr><td>登录后算键</td><td><code>tenantDirectoryId(issuer, sub)</code> → <code>tenantId</code></td><td>不变（身份层）</td></tr>
+        <tr><td>目标选择</td><td><code>sandboxes.ensure(tenantId, origin)</code></td><td><code>registry.resolve(tenantId, sandboxId)</code>，<code>sandboxId</code> 来自子域名 <code>u-&lt;tenant&gt;-&lt;sandbox&gt;.localhost</code></td></tr>
+        <tr><td>key 注入 HTML</td><td><code>window.__AGENT_CANVAS_SESSION_API_KEY__ = sandbox.apiKey</code></td><td>按选中的 sandbox 注入对应 key</td></tr>
+        <tr><td>WebSocket</td><td><code>ensure(tenantId)</code> → <code>proxy.ws</code></td><td><code>resolve(tenantId, sandboxId)</code> → <code>proxy.ws</code></td></tr>
+      </table>
+      <p class="callout note">ⓘ 已定：每沙箱一个子域名（<code>u-&lt;tenant&gt;-&lt;sandbox&gt;.localhost:8000</code>），沿用 <code>tenantOrigin()</code> 的 origin 隔离思路，天然隔离 localStorage。</p>
+    </section>
+
+    <section id="sec7">
+      <h2><span class="num">7</span>前端改动</h2>
+      <p>前端 backend 模型<b>已经支持 1:N</b>（<a class="src" href="https://github.com/watchManOfNight/OpenHandsCustom/blob/main/src/api/backend-registry/types.ts#L4">types.ts:4</a> 的 <code>Backend[]</code> 列表），缺的是：</p>
+      <ol>
+        <li><code>Backend</code> 增加 <code>sandboxId?</code> 字段，backend 与沙箱 1:1 绑定。</li>
+        <li>一个"注册沙箱 / 切换沙箱"的入口（注册时只给 pod 标识，连接信息由发现源提供）。</li>
+        <li>按用户持久化的沙箱列表（backend registry 本身已按 origin 隔离，够用）。</li>
+        <li>切换沙箱 = 切换 backend：会话列表、最近会话、文件 tab 全跟着换（复用现有 per-backend 模型，<code>last-conversation-store.ts</code> 按 <code>backendId</code> 键）。</li>
+      </ol>
+      <p>即：前端"多 backend"能力复用，加 <code>sandboxId</code> 维度 + 注册 UX，无需跨沙箱的全局会话索引。</p>
+    </section>
+
+    <section id="sec8">
+      <h2><span class="num">8</span>隔离语义按 Provider 分叉</h2>
+      <p>现状的 <code>sandbox-mounts.mjs</code> 是 <b>Docker 专属</b>：</p>
+      <pre><code>User: "10001:10001"                 <span class="com">// 非 root</span>
+CapDrop: ["ALL"], SecurityOpt: ["no-new-privileges"]
+Mounts: /opt/openhands(ro) + &lt;tenant&gt;/workspace(rw)
+Tmpfs:  /opt/openhands/users  → root-only 遮蔽</code></pre>
+      <p>K8s Pod 下这些<b>不适用</b>，等价策略由 pod 自身承担：volume / securityContext / NetworkPolicy / namespace。OpenHands 只负责"路由到哪个 pod + 用哪个 key"，不参与隔离配置。</p>
+      <p class="callout warn">⚠ 这意味着"多租户隔离"在两种 Provider 下<b>不是一个统一保证</b>：Docker 由 OpenHands 保证（挂载+遮蔽），K8s 由 pod 部署方保证。注册表必须记录 provider 类型，避免用 Docker 的假设去对待一个 K8s pod。</p>
+    </section>
+
+    <section id="sec9">
+      <h2><span class="num">9</span>文件改动清单</h2>
+      <table>
+        <tr><th>文件</th><th>动作</th><th>说明</th></tr>
+        <tr><td><code>docker/control-plane/tenants.mjs</code></td><td>✏️ 拆分</td><td>Docker 编排逻辑迁到 DockerProvider；租户→沙箱映射交给 registry</td></tr>
+        <tr><td><code>docker/control-plane/registry.mjs</code></td><td>🟢 新增</td><td>SandboxRegistry（(tenant, sandbox) → target/key/status）</td></tr>
+        <tr><td><code>docker/control-plane/provider.mjs</code></td><td>🟢 新增</td><td>SandboxProvider 接口 + DockerProvider + K8sPodProvider</td></tr>
+        <tr><td><code>docker/control-plane/discovery.mjs</code></td><td>🟢 新增</td><td>DiscoverySource：SharedDiskDiscovery / PlatformApiDiscovery</td></tr>
+        <tr><td><code>docker/control-plane/server.mjs</code></td><td>✏️ 改</td><td>路由键 <code>tenantId</code> → <code>tenantId+sandboxId</code>；key 注入按沙箱</td></tr>
+        <tr><td><code>docker/sandbox-mounts.mjs</code></td><td>⚙️ 保留</td><td>仍归 DockerProvider 使用，K8s 不调用</td></tr>
+        <tr><td><code>src/api/backend-registry/types.ts</code></td><td>✏️ 改</td><td><code>Backend</code> 加 <code>sandboxId?</code></td></tr>
+        <tr><td>前端 注册/切换沙箱 UI</td><td>🟢 新增</td><td>注册沙箱、切换沙箱入口</td></tr>
+        <tr><td><code>docs/WSL_MULTIUSER_DEPLOYMENT.md</code></td><td>✏️ 改</td><td>补"多沙箱 + K8s pod 后端"说明</td></tr>
+      </table>
+    </section>
+
+    <section id="sec10">
+      <h2><span class="num">10</span>已确认决策与风险</h2>
+      <h3>已确认决策</h3>
+      <ol>
+        <li><b>sandboxId 承载</b>：子域名 <code>u-&lt;tenant&gt;-&lt;sandbox&gt;.localhost:8000</code>。</li>
+        <li><b>pod 连接信息来源</b>：pod 发布到独立平台；早期共享网盘，后期平台 API（<code>DiscoverySource</code>）。</li>
+        <li><b>默认沙箱</b>：固定 <code>default</code>，用户手动切换。</li>
+        <li><b>发现源失败</b>：标记 <code>unreachable</code>，不崩溃、不重建 pod。</li>
+        <li><b>会话↔沙箱</b>：会话天然归属创建它的沙箱，不额外记录；切换沙箱 = 切换 backend。</li>
+      </ol>
+      <h3>风险</h3>
+      <ul>
+        <li><b>隔离保证不一致</b>：Docker 由 OpenHands 保证，K8s 由部署方保证——注册表必须显式区分 provider 类型。</li>
+        <li><b>状态一致性</b>：pod 被外部删掉后，注册表会出现"已注册但不可达"的条目，需要可观测（health probe）而非生命周期管理。</li>
+        <li><b>前端 backend 与沙箱必须 1:1 绑定</b>：已定死 <code>Backend.sandboxId</code>，避免两套身份混用。</li>
+      </ul>
+    </section>
+  </main>
+</div></body></html>

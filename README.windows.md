@@ -1,5 +1,11 @@
 # Windows quickstart (PowerShell)
 
+For a source-built deployment inside WSL with Casdoor login, a separate Web
+frontend, and isolated user sandboxes, see [WSL multiuser deployment](docs/WSL_MULTIUSER_DEPLOYMENT.md).
+Run that guide's deployment commands in Ubuntu/WSL; open its URLs in your Windows browser.
+The quick workflow is to copy `.env.deployment.example` to `.env.deployment`, set
+the runtime passwords, and run `npm run deploy:wsl` inside Ubuntu/WSL.
+
 This doc contains **Windows-specific** command syntax for running Agent Canvas with the **Docker sandbox**.
 
 For the main install options and overall context, see [README.md](./README.md).

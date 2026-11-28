@@ -1,0 +1,7 @@
+ARG AGENT_SERVER_IMAGE
+FROM openhands-custom-frontend:local AS canvas
+FROM ${AGENT_SERVER_IMAGE}
+COPY tools/ /canvas-tools/
+COPY --from=canvas /opt/agent-canvas/node_modules/@openhands/extensions /canvas-extensions/
+ENV OH_EXTRA_PYTHON_PATH=/canvas-tools
+ENV EXTENSIONS_PATH=/canvas-extensions

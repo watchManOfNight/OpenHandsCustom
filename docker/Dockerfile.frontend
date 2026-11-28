@@ -1,0 +1,29 @@
+# Standalone Canvas frontend, built from this checkout. The management backend
+# is supplied at runtime with static-server.mjs --route arguments; never bake an
+# internal container hostname or a shared Agent Server key into the browser app.
+FROM node:24.22.1-slim AS frontend-build
+WORKDIR /build
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+ARG VITE_BASE_PATH="/canvas"
+ENV VITE_BASE_PATH=${VITE_BASE_PATH}
+RUN node --input-type=module -e 'import { DEFAULT_WORKING_DIR } from "./src/api/agent-server-config.ts"; import { resolve } from "node:path"; import { execFileSync } from "node:child_process"; execFileSync("npm", ["run", "build"], { stdio: "inherit", env: { ...process.env, VITE_WORKING_DIR: resolve("/", DEFAULT_WORKING_DIR) } });'
+
+FROM node:24.22.1-slim AS frontend
+WORKDIR /opt/agent-canvas
+ENV NODE_ENV=production
+COPY --from=frontend-build /build/build ./frontend
+COPY scripts/ ./scripts/
+COPY config/ ./config/
+COPY --from=frontend-build /build/node_modules/ws ./node_modules/ws
+COPY --from=frontend-build /build/node_modules/httpxy ./node_modules/httpxy
+COPY --from=frontend-build /build/node_modules/sirv ./node_modules/sirv
+COPY --from=frontend-build /build/node_modules/@polka ./node_modules/@polka
+COPY --from=frontend-build /build/node_modules/mrmime ./node_modules/mrmime
+COPY --from=frontend-build /build/node_modules/totalist ./node_modules/totalist
+COPY --from=frontend-build /build/node_modules/@openhands/extensions ./node_modules/@openhands/extensions
+USER node
+EXPOSE 3001
+ENTRYPOINT ["node", "scripts/static-server.mjs", "--host", "0.0.0.0", "--port", "3001", "--dir", "frontend"]
+CMD ["--base-path", "/canvas", "--auth-required"]
