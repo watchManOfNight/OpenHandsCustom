@@ -1,0 +1,7 @@
+# Cheap proof before the code leaves the machine (budget: 60s).
+# Full suite, mutation and e2e belong to CI; see dev-standard references/dev-flow.md.
+if [ "${PUSH_GATE_SKIP:-}" = "1" ]; then
+  echo "pre-push: skipped via PUSH_GATE_SKIP=1"
+  exit 0
+fi
+node scripts/gates/push.mjs

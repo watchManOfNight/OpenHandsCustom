@@ -1,0 +1,231 @@
+---
+name: Gates
+
+# Intent-gated PR checks. `ci.yml` owns the platform matrix (lint/test/build/
+# build:lib/pack on ubuntu + windows) and `mock-llm-e2e.yml` owns the Mock-LLM
+# E2E suite, so this workflow adds only what a PR still needs:
+#
+#   always      lint, translation completeness, coverage evidence + the plan
+#   by intent   agent skills, CRAP + duplication, build, script tests
+#
+# The gate selection comes from scripts/gates/plan.mjs. It fails closed (an
+# empty change selects every gate) and prints the run/skip reasoning, which this
+# workflow copies into the job summary so a skipped gate is never invisible.
+
+on:
+  pull_request:
+
+concurrency:
+  # One run per PR; a new push cancels the superseded run.
+  group: gates-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    name: gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          # The plan diffs the PR against its base branch, so it needs history.
+          fetch-depth: 0
+
+      - name: Set up Node.js with npm cache
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.1"
+          cache: npm
+
+      - name: Use pinned npm
+        run: npm install --global npm@11.12.1 --ignore-scripts --no-audit --no-fund
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Plan gates from the changed files
+        id: plan
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          # fetch-depth: 0 already brings the base history; re-fetching the base
+          # tip keeps `origin/$BASE_REF` correct even if checkout pruned it.
+          git fetch --no-tags origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
+          node scripts/gates/plan.mjs --base "origin/$BASE_REF" --json > gates-plan.json
+          # Derive the step outputs from the gate names in the JSON rather than
+          # consuming `--github-output`, whose key mangling has changed between
+          # revisions (i18n -> in vs i18n, script-tests -> scripttests vs
+          # script_tests). Here the mapping is fixed: a gate name becomes itself
+          # with every run of non-alphanumerics turned into a single underscore.
+          node -e '
+          const fs = require("node:fs");
+          const plan = JSON.parse(fs.readFileSync("gates-plan.json", "utf8"));
+          const chosen = new Set(plan.gates.map((gate) => gate.name));
+          const id = (name) => name.replace(/[^a-zA-Z0-9]+/g, "_");
+          for (const gate of [...plan.gates, ...plan.skipped]) {
+            console.log(`${id(gate.name)}=${chosen.has(gate.name)}`);
+          }
+          ' >> "$GITHUB_OUTPUT"
+          {
+            echo "### Gate plan (against \`origin/$BASE_REF\`)"
+            echo
+            echo '```'
+            node scripts/gates/plan.mjs --base "origin/$BASE_REF"
+            echo '```'
+            echo
+            echo "Mock-LLM E2E is covered by \`mock-llm-e2e.yml\` and \`build:lib\` by \`ci.yml\`; neither runs here."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lint
+        id: lint
+        if: always()
+        run: npm run lint
+
+      - name: Translation completeness
+        id: i18n
+        if: always()
+        run: npm run check-translation-completeness
+
+      # The only place a PR runs the test suite, so the coverage artifact comes
+      # from here. `--coverage.reportOnFailure` (package.json) keeps lcov.info on
+      # disk when tests are red, which is exactly when the evidence matters.
+      - name: Test with coverage
+        id: test
+        if: always()
+        run: npm run test:coverage
+
+      - name: Upload coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          retention-days: 7
+          if-no-files-found: ignore
+          path: coverage/lcov.info
+
+      - name: Agent skills consistency
+        id: skills
+        if: always() && steps.plan.outputs.skills == 'true'
+        run: node scripts/check-agent-skills.mjs
+
+      - name: Set up Python for the CRAP tools
+        if: always() && steps.plan.outputs.crap == 'true'
+        uses: actions/setup-python@v7
+        with:
+          # setup-python ships a Python whose `venv` includes pip, which the
+          # tool shims below rely on.
+          python-version: "3.13"
+
+      - name: Install CRAP and duplication tools
+        if: always() && steps.plan.outputs.crap == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/tools"
+          # scripts/ub-gate.mjs resolves each tool as <UB_TOOLS>/<tool>/<tool>.
+          # Both upstream repos ship that exact path as an executable shim whose
+          # first run creates its own virtualenv, so a checkout at the pinned
+          # commit is the whole install. Create the virtualenv here (same layout
+          # the shim would create) so a broken install fails in this step with a
+          # readable message instead of half way through the gate.
+          install_tool() {
+            name="$1"
+            commit="$2"
+            target="$HOME/tools/$name"
+            git init -q "$target"
+            git -C "$target" remote add origin "https://github.com/unclebob/$name"
+            git -C "$target" fetch -q --depth 1 origin "$commit"
+            git -C "$target" checkout -q --detach FETCH_HEAD
+            chmod +x "$target/$name"
+            python3 -m venv "$target/.venv"
+            "$target/.venv/bin/pip" install --quiet --disable-pip-version-check -e "$target"
+            test -x "$target/$name"
+          }
+          install_tool crapper c757ec79a6c15dc815238bbd9c2f4601eb54d3cc
+          install_tool dryer 66ff6d21a42c04afcad89c78a80066176d1294b0
+
+      - name: CRAP and duplication on changed sources
+        id: crap
+        if: always() && steps.plan.outputs.crap == 'true'
+        run: |
+          set -euo pipefail
+          # ub-gate only passes --use-existing-coverage to crapper when
+          # coverage/lcov.info exists; without it crapper produces coverage by
+          # running the test suite again, which would blow the job timeout. The
+          # test step above leaves lcov.info behind even on failure
+          # (--coverage.reportOnFailure), so a missing file means that step died
+          # before reporting and rerunning here is not worth the wall clock.
+          if [ ! -s coverage/lcov.info ]; then
+            echo "::warning::coverage/lcov.info is missing, so the CRAP gate would have to rerun the whole test suite for coverage. Skipping it; fix the coverage step above first."
+            exit 0
+          fi
+          # ub-gate compares the working tree against this base. Without it the gate
+          # falls back to `git diff HEAD`, which is empty in a clean checkout and
+          # would score nothing while reporting success.
+          UB_GATE_BASE="origin/${BASE_REF}" UB_TOOLS="$HOME/tools" node scripts/ub-gate.mjs
+
+      - name: Build app
+        id: build
+        if: always() && steps.plan.outputs.build == 'true'
+        run: npm run build
+
+      - name: Script unit tests
+        id: script-tests
+        if: always() && steps.plan.outputs.script_tests == 'true'
+        # The file list lives in package.json (`test:scripts`) so the gate scripts'
+        # own tests cannot be left out of CI while passing locally.
+        run: npm run test:scripts
+
+      - name: Summarize gate outcomes
+        if: always()
+        env:
+          LINT: ${{ steps.lint.outcome }}
+          I18N: ${{ steps.i18n.outcome }}
+          TEST: ${{ steps.test.outcome }}
+          SKILLS: ${{ steps.skills.outcome }}
+          CRAP: ${{ steps.crap.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          SCRIPT_TESTS: ${{ steps.script-tests.outcome }}
+          # Only the intent-gated ones; plan.mjs always selects lint, i18n and
+          # test, so those three need no planned flag.
+          PLAN_SKILLS: ${{ steps.plan.outputs.skills }}
+          PLAN_CRAP: ${{ steps.plan.outputs.crap }}
+          PLAN_BUILD: ${{ steps.plan.outputs.build }}
+          PLAN_SCRIPT_TESTS: ${{ steps.plan.outputs.script_tests }}
+        run: |
+          set -euo pipefail
+
+          # A gate the plan deselected shows up as "skipped" too; say which kind
+          # of skip it was.
+          row() {
+            echo "| $1 | ${2:-unknown} | $3 |"
+          }
+          row_planned() {
+            if [ "$3" = "false" ]; then
+              echo "| $1 | skipped by plan | $4 |"
+            else
+              row "$1" "$2" "$4"
+            fi
+          }
+
+          {
+            echo
+            echo "### Gate outcomes"
+            echo
+            echo "| gate | result | detail |"
+            echo "| --- | --- | --- |"
+            row lint "$LINT" "npm run lint"
+            row i18n "$I18N" "npm run check-translation-completeness"
+            row test "$TEST" "npm run test:coverage — artifact: coverage"
+            row_planned skills "$SKILLS" "$PLAN_SKILLS" "node scripts/check-agent-skills.mjs"
+            row_planned crap "$CRAP" "$PLAN_CRAP" "node scripts/ub-gate.mjs (crapper + dryer)"
+            row_planned build "$BUILD" "$PLAN_BUILD" "npm run build"
+            row_planned script-tests "$SCRIPT_TESTS" "$PLAN_SCRIPT_TESTS" "npm run test:scripts"
+            echo "| e2e-mock | delegated | covered by mock-llm-e2e.yml, not run here |"
+            echo "| build-lib | delegated | covered by ci.yml, not run here |"
+          } >> "$GITHUB_STEP_SUMMARY"

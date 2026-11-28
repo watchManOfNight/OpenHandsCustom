@@ -97,6 +97,7 @@
     "test:mutation": "npm run make-i18n && stryker run",
     "test:mutation:diff": "npm run make-i18n && node scripts/stryker-diff.mjs",
     "test:mutation:incremental": "npm run make-i18n && stryker run --incremental",
+    "test:scripts": "node --test \"scripts/gates/*.unit.mjs\" \"scripts/*.unit.mjs\" \"docker/checks/*.unit.mjs\"",
     "dev_wsl": "VITE_WATCH_USE_POLLING=true vite",
     "preview": "vite preview",
     "make-i18n": "node scripts/make-i18n-translations.cjs",

@@ -1,0 +1,235 @@
+---
+name: Nightly gates
+
+# The full-repo baseline, run daily and on demand. Nothing here is intent
+# filtered and nothing here blocks: the point is to publish the whole picture
+# (coverage, CRAP, duplication, mutation of the last 24 hours) as artifacts so
+# the repo-wide trend is measurable instead of anecdotal.
+#
+# Expect the CRAP and duplication numbers to be red on day one: the whole-repo
+# baseline is a few hundred functions over CRAP 10 and several hundred duplicate
+# pairs. That is why those two steps report instead of failing.
+
+on:
+  schedule:
+    # 18:00 UTC daily, after the European and US working days have landed work.
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+concurrency:
+  # A nightly must never be cancelled by the next one.
+  group: nightly-gates
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    name: nightly
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          # The mutation baseline is a commit lookup in origin/main's history.
+          fetch-depth: 0
+
+      - name: Set up Node.js with npm cache
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.1"
+          cache: npm
+
+      - name: Use pinned npm
+        run: npm install --global npm@11.12.1 --ignore-scripts --no-audit --no-fund
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set up Python for the CRAP tools
+        uses: actions/setup-python@v7
+        with:
+          # setup-python ships a Python whose `venv` includes pip, which the
+          # tool shims below rely on.
+          python-version: "3.13"
+
+      - name: Install CRAP and duplication tools
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/tools"
+          # scripts/ub-gate.mjs resolves each tool as <UB_TOOLS>/<tool>/<tool>.
+          # Both upstream repos ship that exact path as an executable shim whose
+          # first run creates its own virtualenv, so a checkout at the pinned
+          # commit is the whole install. Create the virtualenv here (same layout
+          # the shim would create) so a broken install fails in this step with a
+          # readable message instead of half way through a gate.
+          install_tool() {
+            name="$1"
+            commit="$2"
+            target="$HOME/tools/$name"
+            git init -q "$target"
+            git -C "$target" remote add origin "https://github.com/unclebob/$name"
+            git -C "$target" fetch -q --depth 1 origin "$commit"
+            git -C "$target" checkout -q --detach FETCH_HEAD
+            chmod +x "$target/$name"
+            python3 -m venv "$target/.venv"
+            "$target/.venv/bin/pip" install --quiet --disable-pip-version-check -e "$target"
+            test -x "$target/$name"
+          }
+          install_tool crapper c757ec79a6c15dc815238bbd9c2f4601eb54d3cc
+          install_tool dryer 66ff6d21a42c04afcad89c78a80066176d1294b0
+
+      - name: Resolve the 24-hour mutation baseline
+        id: baseline
+        run: |
+          set -euo pipefail
+          base="$(git rev-list -1 --before="24 hours ago" origin/main)"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          if [ -n "$base" ]; then
+            echo "Mutation baseline (24h ago on origin/main): $base"
+          else
+            echo "::warning::No origin/main commit older than 24 hours; the mutation run will be skipped."
+          fi
+
+      # 1. Full-repo coverage. This is also what feeds CRAP below, so it runs
+      #    first and survives failure via --coverage.reportOnFailure.
+      - name: Test with full coverage
+        id: test
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          # Every report step owns its directory, so one failed step cannot take
+          # the rest of the run's evidence with it.
+          mkdir -p nightly-report
+          npm run test:coverage 2>&1 | tee nightly-report/test.log
+
+      - name: Upload nightly coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-coverage
+          retention-days: 15
+          if-no-files-found: ignore
+          path: |
+            coverage/lcov.info
+            nightly-report/test.log
+
+      # 2. Whole-repo CRAP and duplication. Neither blocks: the baseline is
+      #    expected to be red, the artifacts are the deliverable.
+      - name: CRAP across src
+        id: crap
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          mkdir -p nightly-report
+          "$HOME/tools/crapper/crapper" --use-existing-coverage src > nightly-report/crap.txt 2>&1
+          status=$?
+          echo "crapper exit status: $status"
+          tail -n 40 nightly-report/crap.txt || true
+          exit "$status"
+
+      - name: Upload nightly CRAP report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-crap
+          retention-days: 15
+          if-no-files-found: ignore
+          path: |
+            nightly-report/crap.txt
+            .metrics/crap.edn
+
+      - name: Duplication across src
+        id: dry
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          mkdir -p nightly-report
+          "$HOME/tools/dryer/dryer" src > nightly-report/dry.txt 2>&1
+          status=$?
+          echo "dryer exit status: $status"
+          tail -n 40 nightly-report/dry.txt || true
+          exit "$status"
+
+      - name: Upload nightly duplication report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-dry
+          retention-days: 15
+          if-no-files-found: ignore
+          path: |
+            nightly-report/dry.txt
+            .metrics/dry.edn
+
+      # 3. Mutation testing, scoped to what landed in the last 24 hours.
+      #    Stryker is slow and its score is informational, so it never blocks.
+      - name: Mutation test the last 24 hours
+        id: mutation
+        continue-on-error: true
+        env:
+          BASE: ${{ steps.baseline.outputs.base }}
+        run: |
+          set -uo pipefail
+          mkdir -p nightly-report
+          if [ -z "$BASE" ]; then
+            echo "No 24-hour baseline commit on origin/main; skipping mutation." |
+              tee nightly-report/mutation.txt
+            exit 0
+          fi
+          npm run test:mutation:diff -- "$BASE" > nightly-report/mutation.txt 2>&1
+          status=$?
+          echo "mutation exit status: $status"
+          tail -n 40 nightly-report/mutation.txt || true
+          exit "$status"
+
+      - name: Upload nightly mutation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-mutation
+          retention-days: 15
+          if-no-files-found: ignore
+          path: nightly-report/mutation.txt
+
+      - name: Summarize the nightly baseline
+        if: always()
+        env:
+          BASE: ${{ steps.baseline.outputs.base }}
+          TEST: ${{ steps.test.outcome }}
+          CRAP: ${{ steps.crap.outcome }}
+          DRY: ${{ steps.dry.outcome }}
+          MUTATION: ${{ steps.mutation.outcome }}
+        run: |
+          set -uo pipefail
+
+          # Every number below is read back from the artifact that carries the
+          # evidence, and every read tolerates a missing file: a step that died
+          # early must not turn the summary into a shell error.
+          lines_total=$(grep -c '^DA:' coverage/lcov.info 2>/dev/null || true)
+          lines_hit=$(awk -F, '/^DA:/ && $2 + 0 > 0' coverage/lcov.info 2>/dev/null | wc -l)
+          functions=$(awk -F: '/^FNF:/ {t += $2} END {print t + 0}' coverage/lcov.info 2>/dev/null || true)
+          functions_hit=$(awk -F: '/^FNH:/ {h += $2} END {print h + 0}' coverage/lcov.info 2>/dev/null || true)
+
+          crap_over=$(awk 'NF >= 5 && $NF ~ /^[0-9]+\.[0-9]+$/ && $NF + 0 > 10 {n += 1} END {print n + 0}' nightly-report/crap.txt 2>/dev/null || true)
+          crap_worst=$(awk 'NF >= 5 && $NF ~ /^[0-9]+\.[0-9]+$/ {if ($NF + 0 > w) w = $NF + 0} END {printf "%.1f", w}' nightly-report/crap.txt 2>/dev/null || true)
+          duplicate_pairs=$(grep -c '^DUPLICATE' nightly-report/dry.txt 2>/dev/null || true)
+          mutation_score=$(grep -Eio 'mutation score[^0-9]*[0-9.]+%' nightly-report/mutation.txt 2>/dev/null | tail -n 1 || true)
+
+          {
+            echo "### Nightly baseline"
+            echo
+            echo "Mutation baseline (24h ago on \`origin/main\`): \`${BASE:-none}\`"
+            echo
+            echo "| gate | conclusion | key numbers | artifact |"
+            echo "| --- | --- | --- | --- |"
+            echo "| coverage (full) | ${TEST:-unknown} | ${lines_hit:-0}/${lines_total:-0} lines covered, ${functions_hit:-0}/${functions:-0} functions covered | nightly-coverage |"
+            echo "| CRAP over 10 | ${CRAP:-unknown} | ${crap_over:-0} functions over 10, worst ${crap_worst:-0} | nightly-crap |"
+            echo "| duplication | ${DRY:-unknown} | ${duplicate_pairs:-0} duplicate pairs | nightly-dry |"
+            echo "| mutation (24h) | ${MUTATION:-unknown} | ${mutation_score:-no score in log} | nightly-mutation |"
+            echo
+            echo "CRAP and duplication report instead of failing: the whole-repo baseline is expected to be over both thresholds."
+          } >> "$GITHUB_STEP_SUMMARY"
