@@ -19,6 +19,13 @@ jobs:
   # problem). Non-release pushes skip the wait entirely: release-please only
   # upserts the release PR on those and never touches a tag.
   await-required-checks:
+    # Fork guard. Every job here exists to cut a release through the upstream
+    # OpenHands App, whose credentials (RELEASE_APP_ID / RELEASE_APP_PRIVATE_KEY)
+    # a fork does not have. `secrets: inherit` then forwards nothing and
+    # release-please dies in create-github-app-token with
+    # "Input required and not supplied: app-id" on every push to main, so the
+    # whole workflow is skipped instead of failing.
+    if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-latest
     permissions:
       checks: read
@@ -77,6 +84,7 @@ jobs:
 
   release-please:
     needs: await-required-checks
+    if: ${{ !github.event.repository.fork }}
     permissions:
       contents: write
       pull-requests: write

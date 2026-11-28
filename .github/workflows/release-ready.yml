@@ -6,6 +6,9 @@ on:
 
 jobs:
   release-ready:
+    # Fork guard, same reason as release.yml: the reusable workflow needs the
+    # upstream App credentials that `secrets: inherit` cannot supply in a fork.
+    if: ${{ !github.event.repository.fork }}
     permissions:
       actions: write
       contents: read
