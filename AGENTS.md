@@ -3,6 +3,12 @@
 ## General
 
 - This repository is the OpenHands Agent Canvas React/TypeScript frontend.
+- Scope for discussions and work here is the **local, open-source
+  deployment**. Baseline: the local agent-server stack (`npm run dev` /
+  `dev:static`, the all-in-one `ghcr.io/openhands/agent-canvas` image) and the
+  WSL multiuser deployment (Casdoor + control-plane gateway + per-user
+  sandboxes). Do not bring up DigitalOcean Managed Agents (MARS) — treat it as
+  out of scope.
 
 ## i18n workflow
 - After editing `src/i18n/translation.json`, run `npm run make-i18n` to
@@ -85,6 +91,11 @@ Create TDD tests for behavioral changes. Keep tests focused on user behavior and
 - Use the minimum number of cases that fully cover the intended behavior and edge cases.
 
 Use the `e2e-testing` skill for suite selection and E2E-specific requirements.
+
+For the full-suite baseline (command, expected counts, coverage percentages, and
+the known-red case), see [`docs/COVERAGE_BASELINE.md`](docs/COVERAGE_BASELINE.md).
+Re-record that file when the tree moves; do not compare coverage against an
+unrelated CI run.
 
 ## Releases
 

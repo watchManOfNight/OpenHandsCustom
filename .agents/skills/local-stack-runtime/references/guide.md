@@ -1,5 +1,48 @@
 ## Deployment Configuration
 
+For the local WSL multiuser deployment, see `docs/WSL_MULTIUSER_DEPLOYMENT.md`.
+`docker-compose.wsl.yml` owns core services and their health checks, while the
+gateway owns dynamic user sandboxes. The deployment wrapper prepares identities,
+directories, external volumes and networking, then runs Compose with --wait.
+The one-shot init service reuses the management-gateway image with an overridden
+Node entrypoint, no network and only the CHOWN capability. Do not introduce a
+separate runtime image for directory initialization; Node remains a build base.
+Build the gateway image before starting init (the wrapper already does this).
+Fixed account names live in `scripts/deployment-accounts.mjs`; passwords must come
+from CASDOOR_ADMIN_PASSWORD / OPENHANDS_PASSWORD (and optional OPENHANDS_TEST_PASSWORD),
+with shell values taking precedence over the private .env.deployment file.
+Never bake passwords into images or generate fallback login passwords. Existing
+database passwords require the Casdoor API sync step; initAdminPassword only
+initializes an empty database. Preserve user IDs and OIDC keys across redeploys.
+Use private last-applied state to recover password rotation, and keep all env,
+bootstrap and rotation-state files out of Git and Docker build contexts.
+`npm run deploy:wsl:fast` skips builds; `up frontend` / `up gateway` rebuild only
+the selected image. Sandbox image builds affect newly created sandboxes; they do
+not silently stop existing user execution. Core shutdown also stops dynamic
+sandboxes, retaining their files and all external volumes.
+`scripts/deploy-wsl.mjs` builds separate frontend, management-gateway and sandbox
+images. The gateway uses standard OIDC code flow with PKCE, state, nonce and ID
+token signature validation, and routes authenticated requests to per-user
+Agent Server sandboxes. It forwards canonical APIs rather than reimplementing
+them. Each user gets a distinct localhost origin to isolate browser storage.
+Keep the management Docker socket and persistent control keys out of sandboxes.
+Casdoor pins and external ports come from `config/defaults.json`; private bootstrap
+state is in the Git/Docker-ignored `.openhands-deployment/` directory, with a
+one-time move from the old scratch location. The management bridge must retain
+the highest gateway priority as tenant networks are attached dynamically.
+`docker/sandbox-mounts.mjs` is deployment-side Docker policy:
+mount the shared `/opt/openhands` tree read-only, mask its `users` subtree with
+a root-only tmpfs, and bind only the authenticated tenant's workspace read-write.
+Keep the sandbox non-root with all capabilities dropped and no-new-privileges.
+Do not turn this into a global Agent Server mount flag or treat it as a
+replacement for user authorization. Check mounts with
+`node docker/checks/sandbox-mounts.live.mjs`; the separate reproducible
+`docker/checks/deployment-browser.mjs` covers real Casdoor login, two-user HTTP/WS
+isolation, sandbox recreation and service restart recovery without model spend.
+The deployment wrapper must wait for the temporary browser's CDP endpoint before
+starting that check; a successful `docker run -d` does not mean Chrome is ready.
+This local deployment does not yet run automation or expose the embedded editor.
+
 Supported deployment environment variables:
 
 - `VITE_BACKEND_BASE_URL` — Agent Server base URL.

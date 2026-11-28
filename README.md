@@ -186,6 +186,12 @@ npm ci
 npm run dev
 ```
 
+For a source-built WSL deployment with separate frontend and management
+containers, Casdoor login, and isolated per-user Docker sandboxes, see
+[WSL multiuser deployment](docs/WSL_MULTIUSER_DEPLOYMENT.md).
+The WSL wrapper reads runtime passwords from `.env.deployment` and starts the
+core services through `docker-compose.wsl.yml`; use `npm run deploy:wsl`.
+
 ---
 
 Access the UI at [http://localhost:8000](http://localhost:8000) for the npm/source launchers, or [http://localhost:8000/canvas](http://localhost:8000/canvas) for the Docker image. You can add additional backends directly from the UI.
