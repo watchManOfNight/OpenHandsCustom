@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { I18nKey } from "#/i18n/declaration";
 import { useNavigation } from "#/context/navigation-context";
 import { useCloseOnEscape } from "#/hooks/use-close-on-escape";
+import { useSelectConversationTab } from "#/hooks/use-select-conversation-tab";
 import { useCommandMenuStore } from "#/stores/command-menu-store";
 import { useSidebarStore } from "#/stores/sidebar-store";
 import { cn } from "#/utils/utils";
@@ -61,7 +62,8 @@ function matchesQuery({
 
 export function CommandMenu() {
   const { t } = useTranslation("openhands");
-  const { navigate } = useNavigation();
+  const { navigate, conversationId } = useNavigation();
+  const { navigateToTab } = useSelectConversationTab();
   const isOpen = useCommandMenuStore((state) => state.isOpen);
   const open = useCommandMenuStore((state) => state.open);
   const close = useCommandMenuStore((state) => state.close);
@@ -114,8 +116,14 @@ export function CommandMenu() {
     () =>
       createCommandMenuItems({
         toggleSidebar: () => useSidebarStore.getState().toggleCollapsed(),
+        // Revealing the tab needs the drawer's reveal request, which only the
+        // conversation tab selection owns; without a conversation there is no
+        // sandbox to open a terminal on, so the entry is not offered.
+        ...(conversationId
+          ? { openTerminal: () => navigateToTab("terminal") }
+          : {}),
       }),
-    [],
+    [conversationId, navigateToTab],
   );
 
   const filteredItems = React.useMemo(

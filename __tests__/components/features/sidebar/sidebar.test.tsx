@@ -689,6 +689,26 @@ describe("Sidebar", () => {
     },
   );
 
+  it("offers the sandbox terminal directly below the Automate row", () => {
+    // Arrange
+    renderSidebar("/automations");
+
+    // Act
+    const automations = screen.getByTestId("sidebar-automations-link");
+    const terminal = screen.getByTestId("sidebar-terminal-link");
+
+    // Assert: the entry is reachable from the automations page, sits right under
+    // Automate, carries its icon in the collapsed rail and is not "current".
+    expect(terminal).toHaveAttribute("href", "/terminal");
+    expect(terminal).toHaveTextContent("Terminal");
+    expect(terminal.querySelector("svg")).not.toBeNull();
+    expect(terminal).not.toHaveAttribute("aria-current");
+    expect(
+      automations.compareDocumentPosition(terminal) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("pins and unpins a sidebar page as the home route without navigating", () => {
     // Arrange: the mocked active backend is `local` with no org.
     const pinKey = getPinnedHomeRouteKey("local", null);

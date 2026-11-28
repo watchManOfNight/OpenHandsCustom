@@ -7,6 +7,12 @@ import { AgentState } from "#/types/agent-state";
 
 vi.mock("#/hooks/use-agent-state");
 
+// The terminal reads the conversation workspace to decide whether it can run
+// typed commands; without one it stays read-only and shows the empty state.
+vi.mock("#/hooks/query/use-active-conversation", () => ({
+  useActiveConversation: () => ({ data: undefined, isFetched: true }),
+}));
+
 const mockTerminalInstance = {
   open: vi.fn(),
   write: vi.fn(),
@@ -14,6 +20,9 @@ const mockTerminalInstance = {
   dispose: vi.fn(),
   reset: vi.fn(),
   loadAddon: vi.fn(),
+  focus: vi.fn(),
+  onData: vi.fn(() => ({ dispose: vi.fn() })),
+  onResize: vi.fn(() => ({ dispose: vi.fn() })),
 };
 
 vi.mock("@xterm/xterm", async (importOriginal) => ({

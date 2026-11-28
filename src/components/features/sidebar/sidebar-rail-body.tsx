@@ -6,6 +6,7 @@ import {
   Plus,
   Server,
   Settings,
+  SquareTerminal,
 } from "lucide-react";
 import { OpenHandsLogoButton } from "#/components/shared/buttons/openhands-logo-button";
 import { NavigationLink } from "#/components/shared/navigation-link";
@@ -27,6 +28,7 @@ import { StyledTooltip } from "#/components/shared/buttons/styled-tooltip";
 import { BackendSelector } from "#/components/features/backends/backend-selector";
 import { BackendStatusDot } from "#/components/features/backends/backend-status-dot";
 import { CommandMenuTrigger } from "#/components/features/command-menu/command-menu-trigger";
+import { TERMINAL_PATH } from "#/constants/terminal";
 import { AgentCanvasVersionTile } from "#/components/features/settings/agent-canvas-version-tile";
 import { SidebarConversationList } from "./sidebar-conversation-list";
 import { SidebarOnboardingChecklist } from "./sidebar-onboarding-checklist";
@@ -263,6 +265,17 @@ export function SidebarRailBody({
               automationListPath(),
               "sidebar-pin-home-toggle-automations",
             )}
+          />
+        )}
+        {/* The sandbox terminal is a host-level shell, so it only exists where
+            the backend runs one locally (cloud shells live in a conversation). */}
+        {!isCloudBackend && (
+          <SidebarNavLink
+            to={TERMINAL_PATH}
+            label={t(I18nKey.COMMON$TERMINAL)}
+            testId="sidebar-terminal-link"
+            collapsed={collapsed}
+            icon={<SquareTerminal width={ICON_SIZE} height={ICON_SIZE} />}
           />
         )}
         {canvasExtensionPages.map((page) => (

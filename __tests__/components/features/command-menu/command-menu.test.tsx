@@ -23,6 +23,7 @@ import {
 import { ConversationCardActions } from "#/components/features/conversation-panel/conversation-card/conversation-card-actions";
 import { useCommandMenuStore } from "#/stores/command-menu-store";
 import { useSidebarStore } from "#/stores/sidebar-store";
+import { useConversationStore } from "#/stores/conversation-store";
 import { renderWithProviders } from "../../../../test-utils";
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -50,6 +51,7 @@ const AUTOMATIONS_TITLE_KEY = getInterfaceCopy().commandMenuTitle;
 const NEW_CHAT_TITLE_KEY = "COMMAND_MENU$NEW_CHAT_TITLE";
 const SECRETS_TITLE_KEY = "COMMAND_MENU$SECRETS_SETTINGS_TITLE";
 const TOGGLE_SIDEBAR_TITLE_KEY = "COMMAND_MENU$TOGGLE_SIDEBAR_TITLE";
+const OPEN_TERMINAL_TITLE_KEY = "COMMAND_MENU$OPEN_TERMINAL_TITLE";
 const APPLE_SHORTCUT_KEY = "COMMAND_MENU$SHORTCUT";
 const CTRL_SHORTCUT_KEY = "COMMAND_MENU$SHORTCUT_CTRL";
 const MAC_USER_AGENT =
@@ -94,6 +96,10 @@ beforeEach(() => {
   window.localStorage.clear();
   useCommandMenuStore.setState({ isOpen: false });
   useSidebarStore.setState({ collapsed: false });
+  useConversationStore.setState({
+    selectedTab: null,
+    isRightPanelShown: false,
+  });
 });
 
 describe("CommandMenu", () => {
@@ -480,7 +486,7 @@ describe("CommandMenu", () => {
       name: SEARCH_LABEL_KEY,
     });
     expect(reopenedInput).toHaveValue("");
-    expect(screen.getAllByRole("option")).toHaveLength(14);
+    expect(screen.getAllByRole("option")).toHaveLength(15);
     expect(screen.getAllByRole("option")[0]).toHaveAttribute(
       "aria-selected",
       "true",
@@ -511,6 +517,19 @@ describe("CommandMenu", () => {
     expect(
       screen.getByText(TOGGLE_SIDEBAR_TITLE_KEY).closest("button"),
     ).toHaveAttribute("type", "button");
+  });
+
+  it("reveals the conversation terminal from the actions group", async () => {
+    // Arrange
+    useCommandMenuStore.getState().open();
+    renderCommandMenu();
+
+    // Act
+    await userEvent.click(screen.getByText(OPEN_TERMINAL_TITLE_KEY));
+
+    // Assert
+    expect(useConversationStore.getState().selectedTab).toBe("terminal");
+    expect(useConversationStore.getState().isRightPanelShown).toBe(true);
   });
 
   it("compiles the palette geometry, effects and inherited hint typography", async () => {

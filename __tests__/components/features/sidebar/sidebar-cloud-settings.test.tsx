@@ -226,6 +226,15 @@ describe("Sidebar with Cloud Backend", () => {
     vi.unstubAllEnvs();
   });
 
+  it("omits the sandbox terminal entry on a cloud backend", () => {
+    // Arrange: cloud shells live inside a conversation's sandbox, not on the
+    // cloud host, so a host-level terminal page would have nothing to run in.
+    renderSidebar("/conversations");
+
+    // Act + Assert
+    expect(screen.queryByTestId("sidebar-terminal-link")).not.toBeInTheDocument();
+  });
+
   it("opens cloud settings in new tab when connected to cloud backend", () => {
     useSidebarStore.setState({ collapsed: true });
     renderSidebar("/conversations");

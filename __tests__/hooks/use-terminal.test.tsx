@@ -29,7 +29,8 @@ function TestTerminalComponent() {
   return <div ref={ref} />;
 }
 
-// Terminal is read-only - no longer tests user input functionality
+// These cover the read-only replay path of the hook. Typed input, streaming
+// command output and interrupts are covered by the terminal component tests.
 const mockTerminal = vi.hoisted(() => ({
   loadAddon: vi.fn(),
   open: vi.fn(),
@@ -37,6 +38,9 @@ const mockTerminal = vi.hoisted(() => ({
   writeln: vi.fn(),
   dispose: vi.fn(),
   reset: vi.fn(),
+  focus: vi.fn(),
+  onData: vi.fn(() => ({ dispose: vi.fn() })),
+  onResize: vi.fn(() => ({ dispose: vi.fn() })),
   element: document.createElement("div"),
 }));
 
@@ -59,6 +63,12 @@ vi.mock("@xterm/xterm", async (importOriginal) => ({
     dispose = mockTerminal.dispose;
 
     reset = mockTerminal.reset;
+
+    focus = mockTerminal.focus;
+
+    onData = mockTerminal.onData;
+
+    onResize = mockTerminal.onResize;
 
     element = mockTerminal.element;
   },

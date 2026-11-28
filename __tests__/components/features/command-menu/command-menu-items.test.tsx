@@ -25,6 +25,37 @@ describe("the command menu without an admitted interface manifest", () => {
   });
 });
 
+describe("the command menu terminal entry", () => {
+  it("is offered only when a conversation can host a sandbox", () => {
+    // Arrange
+    const openTerminal = vi.fn();
+
+    // Act
+    const withConversation = createCommandMenuItems({
+      toggleSidebar: vi.fn(),
+      openTerminal,
+    });
+    const withoutConversation = createCommandMenuItems({
+      toggleSidebar: vi.fn(),
+    });
+
+    // Assert
+    const terminal = withConversation.find(
+      (item) => item.id === "open-terminal",
+    );
+    expect(terminal?.group).toBe("actions");
+    expect(withConversation.some((item) => item.id === "open-terminal")).toBe(
+      true,
+    );
+    expect(
+      withoutConversation.some((item) => item.id === "open-terminal"),
+    ).toBe(false);
+
+    terminal?.perform?.();
+    expect(openTerminal).toHaveBeenCalledTimes(1);
+  });
+});
+
 const settingsItemIds = (items: ReturnType<typeof createCommandMenuItems>) =>
   items.filter((item) => item.group === "settings").map((item) => item.id);
 

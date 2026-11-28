@@ -113,3 +113,20 @@ export function buildWebSocketUrl(
 
   return `${protocol}//${baseHost}${pathPrefix}/sockets/session/${conversationId}`;
 }
+
+/**
+ * Builds the interactive-terminal socket URL for a backend host.
+ *
+ * Unlike the conversation sockets this is host-level (no conversation id), so
+ * it is derived from the backend base URL rather than a conversation URL. A
+ * path prefix on the base URL is preserved for proxied deployments.
+ */
+export function buildPtySocketUrl(host: string): string {
+  const base = buildHttpBaseUrl(host);
+  const url = new URL(base);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  url.pathname = `${url.pathname.replace(/\/$/, "")}/sockets/pty`;
+  url.search = "";
+  url.hash = "";
+  return url.toString();
+}

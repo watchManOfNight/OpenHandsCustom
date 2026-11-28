@@ -13,6 +13,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  SquareTerminal,
   Wrench,
   Zap,
 } from "lucide-react";
@@ -62,6 +63,7 @@ export type CommandMenuItemId =
   | "runtime-settings"
   | "app-settings"
   | "secrets-settings"
+  | "open-terminal"
   | "toggle-sidebar";
 
 export interface CommandMenuItemDefinition {
@@ -117,8 +119,14 @@ export const COMMAND_MENU_GROUP_ORDER: CommandMenuGroupId[] = [
 
 export const createCommandMenuItems = ({
   toggleSidebar,
+  openTerminal,
 }: {
   toggleSidebar: () => void;
+  /**
+   * Reveals the conversation terminal. Absent when the current route has no
+   * conversation, which is also when there is no sandbox to type into.
+   */
+  openTerminal?: () => void;
 }): CommandMenuItemDefinition[] => {
   const items: CommandMenuItemDefinition[] = [
     {
@@ -253,6 +261,19 @@ export const createCommandMenuItems = ({
       icon: <KeyRound size={ICON_SIZE} />,
       to: COMMAND_MENU_ROUTE.secretsSettings,
     },
+    ...(openTerminal
+      ? [
+          {
+            id: "open-terminal" as const,
+            group: "actions" as const,
+            titleKey: I18nKey.COMMAND_MENU$OPEN_TERMINAL_TITLE,
+            descriptionKey: I18nKey.COMMAND_MENU$OPEN_TERMINAL_DESCRIPTION,
+            keywordsKey: I18nKey.COMMAND_MENU$OPEN_TERMINAL_KEYWORDS,
+            icon: <SquareTerminal size={ICON_SIZE} />,
+            perform: openTerminal,
+          },
+        ]
+      : []),
     {
       id: "toggle-sidebar",
       group: "actions",
