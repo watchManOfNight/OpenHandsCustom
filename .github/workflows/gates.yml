@@ -57,7 +57,12 @@ jobs:
           # fetch-depth: 0 already brings the base history; re-fetching the base
           # tip keeps `origin/$BASE_REF` correct even if checkout pruned it.
           git fetch --no-tags origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
-          node scripts/gates/plan.mjs --base "origin/$BASE_REF" --json > gates-plan.json
+          # Outside the working tree on purpose: plan.mjs counts untracked files
+          # as part of the change, so writing the plan into the checkout makes the
+          # step see its own output as one changed file. That never matches an
+          # intent, but it keeps the file count non-zero, which silently disables
+          # the fail-closed "empty change selects every gate" path below.
+          node scripts/gates/plan.mjs --base "origin/$BASE_REF" --json > "$RUNNER_TEMP/gates-plan.json"
           # Derive the step outputs from the gate names in the JSON rather than
           # consuming `--github-output`, whose key mangling has changed between
           # revisions (i18n -> in vs i18n, script-tests -> scripttests vs
@@ -65,7 +70,7 @@ jobs:
           # with every run of non-alphanumerics turned into a single underscore.
           node -e '
           const fs = require("node:fs");
-          const plan = JSON.parse(fs.readFileSync("gates-plan.json", "utf8"));
+          const plan = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/gates-plan.json`, "utf8"));
           const chosen = new Set(plan.gates.map((gate) => gate.name));
           const id = (name) => name.replace(/[^a-zA-Z0-9]+/g, "_");
           for (const gate of [...plan.gates, ...plan.skipped]) {
