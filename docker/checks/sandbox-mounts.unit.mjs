@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, symlinkSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { test } from "node:test";
+import { DEFAULT_WORKING_DIR } from "../../src/api/agent-server-config.ts";
 import {
   createSandboxContainerConfig,
   SANDBOX_ROOT_CAPABILITIES,
@@ -50,6 +51,62 @@ test("sandboxes run unprivileged and cannot elevate by default", () => {
 
     const config = sandboxConfig(root, tenantId, false);
 
+    assert.equal(config.User, "10001:10001");
+    assert.deepEqual(config.HostConfig.CapDrop, ["ALL"]);
+    assert.deepEqual(config.HostConfig.CapAdd, []);
+    assert.deepEqual(config.HostConfig.SecurityOpt, [
+      "no-new-privileges:true",
+    ]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("every sandbox mounts the fixed shared artifact volume read-write without loosening isolation", () => {
+  const root = mkdtempSync(join(tmpdir(), "openhands-mount-policy-"));
+  try {
+    const tenantId = tenantDirectoryId("http://localhost:8002", "alice");
+    const directory = join(root, "users", tenantId);
+    mkdirSync(join(directory, "workspace"), { recursive: true });
+
+    const config = sandboxConfig(root, tenantId, false);
+    const mounts = config.HostConfig.Mounts;
+
+    const volume = mounts.find((mount) => mount.Type === "volume");
+    assert.ok(volume, "expected the shared artifact volume mount");
+    assert.equal(volume.Source, "openhands-ci-artifacts");
+    assert.equal(volume.Target, "/mnt/ci-artifacts");
+    assert.equal(volume.ReadOnly, false);
+
+    // The shared root stays read-only and the masked users subtree stays put.
+    assert.equal(
+      mounts.find((mount) => mount.Target === "/opt/openhands").ReadOnly,
+      true,
+    );
+    assert.match(
+      config.HostConfig.Tmpfs["/opt/openhands/users"],
+      /mode=0700/,
+    );
+
+    // Exactly one shared writable root: the artifact volume. The only other
+    // writable mount is this tenant's own workspace, never another tenant's.
+    const writable = mounts.filter((mount) => !mount.ReadOnly);
+    assert.equal(writable.length, 2);
+    assert.equal(
+      writable.filter((mount) => mount.Source === "openhands-ci-artifacts")
+        .length,
+      1,
+    );
+    const workspaceMount = writable.find(
+      (mount) => mount.Target === resolve("/", DEFAULT_WORKING_DIR),
+    );
+    assert.ok(workspaceMount, "expected the tenant workspace mount");
+    assert.equal(
+      workspaceMount.Source,
+      join(root, "users", tenantId, "workspace"),
+    );
+
+    // Default capabilities and no-new-privileges are unchanged.
     assert.equal(config.User, "10001:10001");
     assert.deepEqual(config.HostConfig.CapDrop, ["ALL"]);
     assert.deepEqual(config.HostConfig.CapAdd, []);

@@ -63,6 +63,16 @@ export const SANDBOX_ROOT_CAPABILITIES = [
   "AUDIT_WRITE",
 ];
 
+/**
+ * Shared, cross-tenant analysis artifact volume. Every sandbox mounts the same
+ * named volume read-write, so this is a deliberate collaboration area rather
+ * than a tamper-proof evidence store. The name is a fixed deployment contract:
+ * callers must never be able to redirect a sandbox to a different volume, and
+ * the mount point sits outside the read-only `/opt/openhands` tree.
+ */
+export const CI_ARTIFACTS_VOLUME = "openhands-ci-artifacts";
+export const CI_ARTIFACTS_MOUNT_POINT = "/mnt/ci-artifacts";
+
 export function createSandboxContainerConfig({
   root = "/opt/openhands",
   tenantId,
@@ -94,6 +104,12 @@ export function createSandboxContainerConfig({
           Type: "bind",
           Source: workspace,
           Target: resolve("/", DEFAULT_WORKING_DIR),
+          ReadOnly: false,
+        },
+        {
+          Type: "volume",
+          Source: CI_ARTIFACTS_VOLUME,
+          Target: CI_ARTIFACTS_MOUNT_POINT,
           ReadOnly: false,
         },
       ],
