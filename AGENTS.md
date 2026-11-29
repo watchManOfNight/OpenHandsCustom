@@ -22,6 +22,14 @@
 - The persistent shell can garble long multi-line `commit -m` bodies (echo
   loop corrupts the stored message). Use `git commit -F <file>` with a
   written temp file instead of `-m` for any non-trivial message.
+- Every commit body answers three questions, in this order: **what changed**
+  (the module or subsystem and its paths, not "the code"), **what it does to
+  the existing architecture** (routing, mounts, ports, wire contracts, image
+  or runtime lifecycle, or an explicit "no contract change"), and **how it was
+  verified** (the exact commands with their outcomes, and anything that could
+  not be verified). A commit whose verification cannot be named is not done.
+- A change that touches a documented invariant must name the invariant it
+  edits and the document it edits it in, so reviewers can check both.
 
 - Primary verification commands are `npm run lint`, `npm test`, `npm run build`, and `npm run build:lib`.
 - Direct dependencies and dev dependencies are exact-pinned. Use the committed `package-lock.json` with `npm ci`, and update `package.json` and `package-lock.json` together through npm.
