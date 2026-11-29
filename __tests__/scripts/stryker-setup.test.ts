@@ -10,6 +10,20 @@ const repoRoot = path.resolve(
 );
 
 describe("Stryker mutation testing setup", () => {
+  it("allows the dry run more than Stryker's default five minutes", async () => {
+    // The nightly mutates every file changed in the last 24 hours in a single
+    // invocation, and Stryker's dry run then runs the union of every related
+    // test. With 17 files that exceeded the 5-minute default, the run aborted
+    // before mutation started and the artifact contained no score at all.
+    const config = (
+      (await import("../../stryker.config.mjs")) as {
+        default: { dryRunTimeoutMinutes?: number };
+      }
+    ).default;
+
+    expect(config.dryRunTimeoutMinutes).toBeGreaterThan(5);
+  });
+
   it("uses the Vitest runner for first-party TypeScript source", async () => {
     const config = (
       (await import("../../stryker.config.mjs")) as {

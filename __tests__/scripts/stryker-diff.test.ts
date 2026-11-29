@@ -29,12 +29,16 @@ interface ProcessCall {
 function executeWithResults(
   argv: string[],
   results: SpawnResult[],
+  overrides: { now?: () => number } = {},
 ): { calls: ProcessCall[]; errors: string; output: string; status: number } {
   const calls: ProcessCall[] = [];
   const output: string[] = [];
   const errors: string[] = [];
 
   const status = main(argv, {
+    // Only override the clock when the test needs to move it: spreading an
+    // `undefined` here would replace the real `Date.now` default.
+    ...(overrides.now ? { now: overrides.now } : {}),
     spawn(
       command: string,
       args: readonly string[],
@@ -94,8 +98,6 @@ describe("Stryker diff runner", () => {
     expect(result.calls[0]?.args).toContain("origin/main...HEAD");
     expect(result.calls[1]?.args.slice(1)).toEqual([
       "run",
-      "--incremental",
-      "--force",
       "--mutate",
       "src/a.ts,src/ui/card.tsx",
     ]);
@@ -103,10 +105,87 @@ describe("Stryker diff runner", () => {
       /node_modules\/@stryker-mutator\/core\/bin\/stryker\.js$/,
     );
     expect(result.calls[1]?.options).toEqual({
-      stdio: "inherit",
+      encoding: "utf8",
       windowsHide: true,
     });
     expect(result.status).toBe(0);
+  });
+
+  it("mutates the changed files in small batches, so each dry run stays proportional", () => {
+    const changed = [
+      "src/a.ts",
+      "src/b.ts",
+      "src/c.ts",
+      "src/d.ts",
+      "src/e.ts",
+      "src/f.ts",
+      "src/g.ts",
+    ].join("\n");
+
+    const result = executeWithResults(
+      [],
+      [
+        successfulProcess(`${changed}\n`),
+        successfulProcess(),
+        successfulProcess(),
+        successfulProcess(),
+      ],
+    );
+
+    expect(
+      result.calls.slice(1).map((call) => call.args.at(-1)),
+    ).toEqual([
+      "src/a.ts,src/b.ts,src/c.ts",
+      "src/d.ts,src/e.ts,src/f.ts",
+      "src/g.ts",
+    ]);
+    expect(result.status).toBe(0);
+  });
+
+  it("stops when the budget is spent and names the files it skipped", () => {
+    const changed = [
+      "src/a.ts",
+      "src/b.ts",
+      "src/c.ts",
+      "src/d.ts",
+      "src/e.ts",
+      "src/f.ts",
+      "src/g.ts",
+    ].join("\n");
+    const previous = process.env.STRYKER_BUDGET_MS;
+    process.env.STRYKER_BUDGET_MS = "100000";
+    let clock = 0;
+
+    try {
+      const result = executeWithResults(
+        [],
+        [successfulProcess(`${changed}\n`), successfulProcess()],
+        { now: () => (clock += 60000) },
+      );
+
+      // One budgeted batch ran; the other two batches were skipped, not forgotten.
+      expect(result.calls).toHaveLength(2);
+      expect(result.output).toContain("scored 3 of 7 file(s)");
+      expect(result.output).toContain("src/d.ts");
+      expect(result.status).toBe(0);
+    } finally {
+      if (previous === undefined) delete process.env.STRYKER_BUDGET_MS;
+      else process.env.STRYKER_BUDGET_MS = previous;
+    }
+  });
+
+  it("stops at the failing batch and names the files it was mutating", () => {
+    const result = executeWithResults(
+      [],
+      [
+        successfulProcess("src/a.ts\nsrc/b.ts\n"),
+        { status: 2, stdout: "", stderr: "dry run failed" },
+      ],
+    );
+
+    expect(result.errors).toContain("dry run failed");
+    expect(result.errors).toContain("Stryker failed while mutating src/a.ts, src/b.ts");
+    expect(result.status).toBe(2);
   });
 
   it("filters non-production and non-TypeScript paths before mutation", () => {
@@ -136,12 +215,24 @@ describe("Stryker diff runner", () => {
 
     const result = executeWithResults(
       [],
-      [successfulProcess(`${changedFiles}\n`), successfulProcess()],
+      [
+        successfulProcess(`${changedFiles}\n`),
+        successfulProcess(),
+        successfulProcess(),
+      ],
     );
 
-    expect(result.calls[1]?.args.at(-1)).toBe(
-      "src/keep.ts,src/keep.tsx,src/a.test.ts.helper.ts,src\\windows\\keep.ts",
-    );
+    // Four survivors, batched by the runner's default batch size of 3.
+    expect(
+      result.calls
+        .slice(1)
+        .flatMap((call) => String(call.args.at(-1)).split(",")),
+    ).toEqual([
+      "src/keep.ts",
+      "src/keep.tsx",
+      "src/a.test.ts.helper.ts",
+      "src\\windows\\keep.ts",
+    ]);
   });
 
   it("passes paths with spaces as one mutation argument", () => {

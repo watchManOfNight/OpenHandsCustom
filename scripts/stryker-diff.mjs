@@ -8,6 +8,37 @@ const EXCLUDED_DIRECTORY =
   /(^|\/)(__tests__|tests?|fixtures|__fixtures__|snapshots|__snapshots__|generated|mocks|dev)(\/|$)/;
 const EXCLUDED_FILE = /\.(test|spec|d|gen|generated)\.(ts|tsx)$/;
 
+const DEFAULT_BATCH_SIZE = 3;
+// The nightly job allows 60 minutes end to end. A measured 0.8s per mutant on 11
+// workers is roughly 2.3s on the 4-worker CI runner, so 1600 mutants cannot fit;
+// this budget is what keeps the leg finite instead of hitting the job timeout.
+const DEFAULT_BUDGET_MS = 35 * 60 * 1000;
+
+function positiveInteger(value, fallback) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
+}
+
+function batchSize() {
+  return positiveInteger(process.env.STRYKER_BATCH_SIZE, DEFAULT_BATCH_SIZE);
+}
+
+function budgetMs() {
+  return positiveInteger(process.env.STRYKER_BUDGET_MS, DEFAULT_BUDGET_MS);
+}
+
+function minutes(ms) {
+  return Math.round(ms / 60000);
+}
+
+function chunk(items, size) {
+  const batches = [];
+  for (let index = 0; index < items.length; index += size) {
+    batches.push(items.slice(index, index + size));
+  }
+  return batches;
+}
+
 function isProductionTypeScript(file) {
   const normalized = file.replaceAll("\\", "/");
   return (
@@ -30,6 +61,7 @@ function isProductionTypeScript(file) {
  * @property {(command: string, args: readonly string[], options?: import("node:child_process").SpawnSyncOptions) => ProcessResult} spawn
  * @property {(message: string) => void} writeError
  * @property {(message: string) => void} writeOutput
+ * @property {() => number} now
  */
 
 // Stryker disable all: the real process adapter is verified by the CLI
@@ -51,6 +83,9 @@ const defaultDependencies = {
   writeOutput(message) {
     process.stdout.write(message);
   },
+  now() {
+    return Date.now();
+  },
 };
 // Stryker restore all
 
@@ -66,6 +101,7 @@ const defaultDependencies = {
 export function main(argv, overrides = {}) {
   const dependencies = { ...defaultDependencies, ...overrides };
   const baseRef = argv[0] ?? "main";
+  const deadline = dependencies.now() + budgetMs();
   const gitArgs = [
     "diff",
     "--name-only",
@@ -103,27 +139,56 @@ export function main(argv, overrides = {}) {
       import.meta.url,
     ),
   );
-  const strykerResult = dependencies.spawn(
-    process.execPath,
-    [
-      strykerCliPath,
-      "run",
-      "--incremental",
-      "--force",
-      "--mutate",
-      mutationTargets.join(","),
-    ],
-    { stdio: "inherit", windowsHide: true },
-  );
 
-  if (strykerResult.error) {
-    dependencies.writeError(
-      `Unable to start Stryker: ${strykerResult.error.message}\n`,
+  // One Stryker invocation per small batch. The whole list in one call made the
+  // dry run execute the union of every related test: for 17 changed files that
+  // exceeded Stryker's dry-run limit and the run aborted before scoring a single
+  // mutant. A batch keeps the dry run proportional to the batch, and the budget
+  // below keeps the total finite on a 4-worker CI runner.
+  const batches = chunk(mutationTargets, batchSize());
+  const skipped = [];
+  let scored = 0;
+
+  for (const [index, batch] of batches.entries()) {
+    if (dependencies.now() >= deadline) {
+      skipped.push(...batches.slice(index).flat());
+      break;
+    }
+
+    const strykerResult = dependencies.spawn(
+      process.execPath,
+      [strykerCliPath, "run", "--mutate", batch.join(",")],
+      { encoding: "utf8", windowsHide: true },
     );
-    return 1;
+
+    if (strykerResult.error) {
+      dependencies.writeError(
+        `Unable to start Stryker: ${strykerResult.error.message}\n`,
+      );
+      return 1;
+    }
+    dependencies.writeOutput(strykerResult.stdout ?? "");
+    if (strykerResult.stderr) dependencies.writeError(strykerResult.stderr);
+
+    if (strykerResult.status !== 0) {
+      // A failing batch means its dry run or its tests failed. Repeating that for
+      // every remaining batch would report the same error N times and burn the
+      // budget, so stop and name the files.
+      dependencies.writeError(
+        `Stryker failed while mutating ${batch.join(", ")} (status ${strykerResult.status ?? "unknown"}).\n`,
+      );
+      return strykerResult.status ?? 1;
+    }
+    scored += batch.length;
   }
 
-  return strykerResult.status ?? 1;
+  if (skipped.length > 0) {
+    dependencies.writeOutput(
+      `Mutation budget of ${minutes(budgetMs())}m exhausted: scored ${scored} of ${mutationTargets.length} file(s) and skipped ${skipped.join(", ")}. Raise STRYKER_BUDGET_MS or narrow the change to score them.\n`,
+    );
+  }
+
+  return 0;
 }
 
 // Stryker disable all: the CLI guard is verified by a real subprocess test,

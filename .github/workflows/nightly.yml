@@ -172,6 +172,13 @@ jobs:
         continue-on-error: true
         env:
           BASE: ${{ steps.baseline.outputs.base }}
+          # Stryker runs one batch of changed files at a time (STRYKER_BATCH_SIZE,
+          # default 3) and stops when this budget is spent, naming what it skipped.
+          # Measured: a 3-file batch is 405 mutants with a 76s dry run; the whole
+          # 24-hour diff is about 1600 mutants, which does not fit the 60-minute job
+          # on a 4-worker runner. A partial score that says what it skipped beats a
+          # timeout that publishes nothing.
+          STRYKER_BUDGET_MS: 2100000
         run: |
           set -uo pipefail
           mkdir -p nightly-report
@@ -184,6 +191,13 @@ jobs:
           status=$?
           echo "mutation exit status: $status"
           tail -n 40 nightly-report/mutation.txt || true
+          # A dry-run timeout exits non-zero but this step is report-only, so the
+          # job stays green while the artifact holds no numbers. That happened once
+          # already (5-minute default cap, 17 changed files) and the missing score
+          # was invisible unless someone opened the artifact. Warn instead.
+          if ! grep -q "Mutation score" nightly-report/mutation.txt; then
+            echo "::warning::Mutation produced no score, so the nightly trend is incomplete. Look for a dry-run or test-run timeout in the artifact."
+          fi
           exit "$status"
 
       - name: Upload nightly mutation report
