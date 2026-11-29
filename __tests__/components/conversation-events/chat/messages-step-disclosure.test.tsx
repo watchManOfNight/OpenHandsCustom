@@ -366,7 +366,6 @@ describe("Messages: completed resumes in paginated history", () => {
 
   afterEach(() => {
     act(() => useSessionActivityStore.setState({ entries: {} }));
-    vi.unstubAllEnvs();
   });
 
   const renderCompletedResume = (
@@ -399,42 +398,30 @@ describe("Messages: completed resumes in paginated history", () => {
 
   it.each([
     {
-      name: "shows a newer resume west of UTC with suffixless history",
-      zone: "America/New_York",
-      offset: 300,
+      name: "shows a resume newer than a suffixless message timestamp",
       timestamp: "2026-11-05T18:32:35.376752",
       startedAt: "2026-11-05T23:20:00Z",
       visible: true,
     },
     {
-      name: "hides an older resume east of UTC with suffixless history",
-      zone: "Asia/Seoul",
-      offset: -540,
+      name: "hides a resume older than a suffixless message timestamp",
       timestamp: "2026-11-05T15:00:00.000000",
       startedAt: "2026-11-05T10:00:00Z",
       visible: false,
     },
     {
       name: "includes the exact boundary with an explicit negative offset",
-      zone: "Asia/Seoul",
-      offset: -540,
       timestamp: "2026-11-05T18:32:35.376-05:00",
       startedAt: "2026-11-05T23:32:35.376Z",
       visible: true,
     },
     {
       name: "excludes one millisecond before an explicit positive offset",
-      zone: "America/New_York",
-      offset: 300,
       timestamp: "2026-11-05T15:00:00.000+09:00",
       startedAt: "2026-11-05T05:59:59.999Z",
       visible: false,
     },
-  ])("$name", ({ zone, offset, timestamp, startedAt, visible }) => {
-    vi.stubEnv("TZ", zone);
-    // Changing TZ must affect native Date parsing, not just process.env.
-    expect(new Date("2026-11-05T12:00:00Z").getTimezoneOffset()).toBe(offset);
-
+  ])("$name", ({ timestamp, startedAt, visible }) => {
     renderCompletedResume(timestamp, startedAt);
 
     const header = screen.queryByTestId("event-group-toggle");

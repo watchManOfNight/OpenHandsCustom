@@ -147,6 +147,7 @@ export function main(argv, overrides = {}) {
   // below keeps the total finite on a 4-worker CI runner.
   const batches = chunk(mutationTargets, batchSize());
   const skipped = [];
+  const failed = [];
   let scored = 0;
 
   for (const [index, batch] of batches.entries()) {
@@ -171,13 +172,17 @@ export function main(argv, overrides = {}) {
     if (strykerResult.stderr) dependencies.writeError(strykerResult.stderr);
 
     if (strykerResult.status !== 0) {
-      // A failing batch means its dry run or its tests failed. Repeating that for
-      // every remaining batch would report the same error N times and burn the
-      // budget, so stop and name the files.
+      // Keep going: one batch failing (a dry run over a suite that is red in
+      // this environment, say) should not cost the score of every batch after
+      // it. It is recorded, named, and turned into a non-zero status below.
+      failed.push({
+        files: batch,
+        status: strykerResult.status ?? 1,
+      });
       dependencies.writeError(
-        `Stryker failed while mutating ${batch.join(", ")} (status ${strykerResult.status ?? "unknown"}).\n`,
+        `Stryker failed while mutating ${batch.join(", ")} (status ${strykerResult.status ?? "unknown"}); continuing with the next batch.\n`,
       );
-      return strykerResult.status ?? 1;
+      continue;
     }
     scored += batch.length;
   }
@@ -186,6 +191,14 @@ export function main(argv, overrides = {}) {
     dependencies.writeOutput(
       `Mutation budget of ${minutes(budgetMs())}m exhausted: scored ${scored} of ${mutationTargets.length} file(s) and skipped ${skipped.join(", ")}. Raise STRYKER_BUDGET_MS or narrow the change to score them.\n`,
     );
+  }
+
+  if (failed.length > 0) {
+    const files = failed.flatMap((batch) => batch.files);
+    dependencies.writeError(
+      `${failed.length} batch(es) produced no score, covering ${files.join(", ")}.\n`,
+    );
+    return failed[0].status;
   }
 
   return 0;

@@ -174,17 +174,22 @@ describe("Stryker diff runner", () => {
     }
   });
 
-  it("stops at the failing batch and names the files it was mutating", () => {
+  it("records a failing batch, keeps scoring the rest, and exits non-zero", () => {
     const result = executeWithResults(
       [],
       [
-        successfulProcess("src/a.ts\nsrc/b.ts\n"),
+        successfulProcess("src/a.ts\nsrc/b.ts\nsrc/c.ts\nsrc/d.ts\n"),
         { status: 2, stdout: "", stderr: "dry run failed" },
+        successfulProcess(),
       ],
     );
 
+    expect(result.calls).toHaveLength(3);
     expect(result.errors).toContain("dry run failed");
-    expect(result.errors).toContain("Stryker failed while mutating src/a.ts, src/b.ts");
+    expect(result.errors).toContain(
+      "Stryker failed while mutating src/a.ts, src/b.ts, src/c.ts",
+    );
+    expect(result.errors).toContain("1 batch(es) produced no score");
     expect(result.status).toBe(2);
   });
 

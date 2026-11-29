@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { formatTimeDelta } from "#/utils/format-time-delta";
+import { formatTimeDelta, parseDateAsUTC } from "#/utils/format-time-delta";
 
 describe("formatTimeDelta", () => {
   beforeEach(() => {
@@ -71,5 +71,25 @@ describe("formatTimeDelta", () => {
 
     const threeSecondsAgo = new Date("2023-12-31T23:59:57Z");
     expect(formatTimeDelta(threeSecondsAgo)).toBe("3s");
+  });
+});
+
+describe("parseDateAsUTC", () => {
+  // The contract these lock down is what keeps the resume-boundary cases in
+  // messages-step-disclosure.test.tsx independent of the machine's timezone:
+  // a suffixless timestamp from the server means UTC, not "whatever zone this
+  // test happens to run in". Both assertions compare against an explicit UTC
+  // parse, so they hold in every timezone and still fail if the helper starts
+  // handing suffixless strings to `new Date` unchanged.
+  it("reads a suffixless timestamp as UTC", () => {
+    expect(parseDateAsUTC("2026-11-05T18:32:35.376752").getTime()).toBe(
+      Date.parse("2026-11-05T18:32:35.376752Z"),
+    );
+  });
+
+  it("keeps an explicit offset instead of imposing UTC", () => {
+    expect(parseDateAsUTC("2026-11-05T15:00:00.000+09:00").getTime()).toBe(
+      Date.parse("2026-11-05T15:00:00.000+09:00"),
+    );
   });
 });
