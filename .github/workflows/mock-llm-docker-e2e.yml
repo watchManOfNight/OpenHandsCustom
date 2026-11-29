@@ -87,14 +87,17 @@ jobs:
           DOCKER_IMAGE_INPUT: ${{ inputs.docker_image }}
         run: |
           if [ -n "$DOCKER_IMAGE_INPUT" ]; then
-            echo "tag=$DOCKER_IMAGE_INPUT" >> "$GITHUB_OUTPUT"
+            tag="$DOCKER_IMAGE_INPUT"
           else
             SHORT_SHA=$(echo "${{ steps.ctx.outputs.sha }}" | cut -c1-7)
             # Use the amd64-specific tag (always pushed by the Docker workflow). The
             # namespace is the repository owner, matching where that workflow
-            # publishes: `openhands` upstream, the fork's owner in a fork.
-            echo "tag=ghcr.io/${{ github.repository_owner }}/agent-canvas:sha-${SHORT_SHA}-amd64" >> "$GITHUB_OUTPUT"
+            # publishes: `openhands` upstream, the fork's owner in a fork. It is
+            # lowercased here because github.repository_owner keeps the account's
+            # capitalisation and a GHCR reference has to be lowercase.
+            tag="ghcr.io/${{ github.repository_owner }}/agent-canvas:sha-${SHORT_SHA}-amd64"
           fi
+          echo "tag=${tag,,}" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
         uses: docker/login-action@v4.8.0
