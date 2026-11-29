@@ -36,6 +36,12 @@
   not be verified). A commit whose verification cannot be named is not done.
 - A change that touches a documented invariant must name the invariant it
   edits and the document it edits it in, so reviewers can check both.
+- Finishing a commit includes pushing it to `origin`: local-only commits are not
+  allowed to accumulate. When a push fails (hook, rejected ref, protected
+  branch), report the exact error instead of skipping it silently.
+- Pushed history is not rewritten. Once a commit is on `origin/main`, fix it with
+  a new commit; use `--amend` only before the first push. Force-pushing needs the
+  user's explicit approval.
 
 - Primary verification commands are `npm run lint`, `npm test`, `npm run build`, and `npm run build:lib`.
 - Direct dependencies and dev dependencies are exact-pinned. Use the committed `package-lock.json` with `npm ci`, and update `package.json` and `package-lock.json` together through npm.
