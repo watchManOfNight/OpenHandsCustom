@@ -28,7 +28,12 @@ jobs:
   nightly:
     name: nightly
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # The budget adds up, measured on run 46258076673: install + full coverage
+    # + CRAP + duplication is 19 minutes, the mutation batches for a 24-hour
+    # change took 39 for five of six, and the sixth needs about 15 on its own.
+    # That run finished in 57m56s against the old 60-minute limit. 120 minutes
+    # is the ceiling; the mutation budget below is the actual stop.
+    timeout-minutes: 120
 
     steps:
       - name: Check out repository
@@ -174,11 +179,11 @@ jobs:
           BASE: ${{ steps.baseline.outputs.base }}
           # Stryker runs one batch of changed files at a time (STRYKER_BATCH_SIZE,
           # default 3) and stops when this budget is spent, naming what it skipped.
-          # Measured: a 3-file batch is 405 mutants with a 76s dry run; the whole
-          # 24-hour diff is about 1600 mutants, which does not fit the 60-minute job
-          # on a 4-worker runner. A partial score that says what it skipped beats a
-          # timeout that publishes nothing.
-          STRYKER_BUDGET_MS: 2100000
+          # Measured: the full 24-hour diff is about 1600 mutants over 17 files and
+          # takes roughly 52 minutes on a 4-worker runner, so 35 minutes already
+          # cut the last batch. 65 leaves room for the whole diff and still stops
+          # a runaway.
+          STRYKER_BUDGET_MS: 3900000
         run: |
           set -uo pipefail
           mkdir -p nightly-report
