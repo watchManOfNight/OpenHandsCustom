@@ -9,6 +9,12 @@
   WSL multiuser deployment (Casdoor + control-plane gateway + per-user
   sandboxes). Do not bring up DigitalOcean Managed Agents (MARS) — treat it as
   out of scope.
+- Build the smallest change that satisfies the requirement. Do not add
+  speculative abstractions, optional paths, or fallbacks for states that cannot
+  occur: a guard that hides a real failure is worse than the failure. Add
+  flexibility when a caller needs it, never in anticipation of one. When the
+  requirement is unclear about how much to build, build less and say what was
+  left out.
 
 ## i18n workflow
 - After editing `src/i18n/translation.json`, run `npm run make-i18n` to
