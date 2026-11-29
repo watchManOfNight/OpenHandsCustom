@@ -33,7 +33,12 @@ jobs:
   gates:
     name: gates
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # `Test with coverage` alone measured 659s on this runner, and a full green
+    # run took 14m03s against the previous 15-minute limit — 57 seconds of
+    # headroom. A slightly slower run was cancelled mid-step with nothing to
+    # show for it. The limit is a runaway guard, not a budget: the plan already
+    # keeps this workflow off the suites it does not own.
+    timeout-minutes: 30
 
     steps:
       - name: Check out repository
