@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { randomUUID } from "#/utils/random-uuid";
 
 /**
  * Transcript of the commands the user typed into the conversation terminal.
@@ -47,7 +48,7 @@ export function createTerminalSessionEntry(
   type: TerminalSessionEntry["type"],
   content: string,
 ): TerminalSessionEntry {
-  return { id: crypto.randomUUID(), type, content };
+  return { id: randomUUID(), type, content };
 }
 
 /** React selector for one conversation's entries, empty when there is none. */

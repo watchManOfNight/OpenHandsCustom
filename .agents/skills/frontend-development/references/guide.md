@@ -13,12 +13,18 @@ The cleaned letter-spacing and inset-shadow owners also reject new arbitrary
 values: `task-list-section.tsx`, `markdown-file-preview.tsx`,
 `skills-modal-section.tsx`, `headings.tsx`, `openai-subscription-auth-card.tsx`,
 `device-verify.tsx`, `modal-classes.ts`, `pinned-automation-card.tsx`,
-`mcp-logo-stack-badge.tsx` and `skill-icon-badge.tsx`. Plan Preview and the
-standalone MCP logo badge remain at warning severity while their remaining
-color and geometry findings are reviewed.
+`mcp-logo-stack-badge.tsx` and `skill-icon-badge.tsx`. Plan Preview remains
+at warning severity while its remaining color and geometry findings are reviewed.
 Other components, routes and primitive implementations retain warnings during
 migration. Keep legitimate measured/portal geometry with its owner; do not
 expand this file list or add exemptions without auditing the remaining values.
+
+## MCP logo image inset
+
+`mcp-logo-image-inset` preserves the remote image's `22%` padding at every badge
+size. Keep bundled SVGs, tinted masks, catalog colors and missing-logo behavior
+with their existing branches. The badge rejects new arbitrary values; dynamic
+inline-style policy remains unchanged.
 
 ## Raw-color class-map scanning
 
@@ -68,6 +74,12 @@ value's owner before moving it to classes or CSS variables.
 public `style` / `styleOverrides` API forwards caller-owned styles, so the
 implementation must accept an opaque object. Other lint policies keep their scope.
 
+## Settings list height
+
+`settings-list-height` retains the scrollable list's `min(70vh, 39rem)`
+cap. Keep scrolling and sticky headers on their current elements. The shared
+settings list helper rejects new arbitrary values.
+
 ## Skill Loading
 
 Public skills are loaded from the `@openhands/extensions` npm package at build time through `SKILLS_CATALOG` from `@openhands/extensions/skills`. `SkillsService` maps catalog entries to `SkillInfo` and merges them with user and project skills fetched from the Agent Server using `load_public: false`.
@@ -86,6 +98,13 @@ names in `cn` so later caller utilities retain Tailwind's conflict precedence.
 ## Exact rem layout aliases
 
 Automation popover widths, run-phase limits and conversation hover-action reserves use the existing spacing scale (`min-w-40`, `min-w-64`, `max-w-112`, `max-w-48`, `min-w-15`) instead of equivalent arbitrary rem literals. Preserve each responsive hover/focus variant. Geometry is equivalent on the default spacing scale; explicit host scale overrides follow normal named-token behavior. Do not apply this substitution to fixed pixel geometry: a rem alias would change behavior when the embedding root font size differs.
+
+## Canvas version feedback
+
+The update card, version tile, and version dialog share named dark update
+colors. Preserve their light status roles, the version copy's existing
+`--oh-text` override, and the update dialog's `dialog-content-height` cap.
+All three owners reject new arbitrary values.
 
 ## Git control borders
 
@@ -250,6 +269,7 @@ When adding code that needs a new string, decide up front which rule it falls un
   - A one-tool group uses the existing descriptive tool title. It reveals the body directly only when there is no session entry, reasoning or other activity alongside it; mixed groups retain collapsed tool rows until the user opens them. Its shared step disclosure records revealed output so adding another tool or moving a failed ACP call outside the group preserves that output. Reasoning, session history, rejection/timeout indicators and actionable boundaries remain accessible.
   - Startup headers show the latest reported phase, independently of deduplicated history. Setup-only groups expose observed phase details directly; groups with tools retain a nested session entry. Phase labels describe observed activity, not inferred success or skipped steps. Other sandbox/composer status consumers keep their own labels.
   - Active startup/resume groups stay visible while the initial history page is unknown. Paginated history hides completed initialization until the beginning is loaded; resume entries use an observed event anchor when available and timestamp ordering otherwise. Errors and pending secret/confirmation forms stay outside collapsed details.
+  - Any change to timestamp parsing or resume visibility must run `npm run test:timezones` (two fresh Vitest processes, `TZ=America/New_York` then `TZ=Asia/Seoul`, over `messages-step-disclosure.test.tsx` and `format-time-delta.test.ts`) — process-boundary TZ, not an in-runner `vi.stubEnv("TZ")`.
   - Coverage lives in `group-events.test.ts`, `event-group.test.tsx`, `messages-model-messages.test.tsx`, and `session-activity-store.test.ts` under `__tests__`.
 
 - Home page workspace UX (local backend):
@@ -323,3 +343,21 @@ BrandButton/BrandBadge text retain these public roles, including host overrides.
 Do not substitute similarly colored Canvas or HeroUI roles. Caller color and
 font-size precedence stays covered by `cn` composition tests, and the scoped
 library CSS contract verifies the exact variable declarations.
+
+## Image lightbox bounds
+
+`image-lightbox-bounds` preserves the full-size image's `90vh` / `90vw` caps.
+Keep object containment and dismissal with the lightbox; its owner rejects new
+arbitrary values.
+
+## Onboarding slide height
+
+The LLM setup and Say hello slides share `onboarding-step-height`. Keep the
+existing viewport-relative cap and rem offset so their content can scroll at
+short heights. Both slides reject new arbitrary values.
+
+## Home launcher spacing
+
+The idle launcher uses `home-launcher-top-space` for its existing
+`max(4rem, 28vh)` top padding. The active launch path owns its compact padding.
+The Home launcher rejects new arbitrary values.

@@ -1,3 +1,4 @@
+import React from "react";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { compile } from "@tailwindcss/node";
@@ -14,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Sidebar } from "#/components/features/sidebar/sidebar";
 import { SidebarMobileNavProvider } from "#/components/features/sidebar/sidebar-mobile-nav-context";
 import { SidebarMobileMenuBar } from "#/components/features/sidebar/sidebar-mobile-menu-bar";
+import { useCloseOnEscape } from "#/hooks/use-close-on-escape";
 import { useSidebarStore } from "#/stores/sidebar-store";
 import {
   NavigationProvider,
@@ -21,6 +23,10 @@ import {
 } from "#/context/navigation-context";
 import { getPinnedHomeRouteKey } from "#/hooks/use-pinned-home-route";
 import translations from "#/i18n/translation.json";
+
+const sidebarConversationListMockState = vi.hoisted(() => ({
+  renderNestedEscapeMenu: false,
+}));
 
 // The global `useTranslation` mock in `vitest.setup.ts` returns the key
 // as-is. Override it here so `t(...)` resolves keys via the source-of-truth
@@ -41,6 +47,32 @@ vi.mock("react-i18next", async () => {
     }),
   };
 });
+
+const factoriesSupport = vi.hoisted(() => ({ isSupported: false }));
+
+const projectsFeature = vi.hoisted(() => ({ enabled: false }));
+const activeConversation = vi.hoisted(() => ({
+  data: undefined as { tags?: { project?: string } } | undefined,
+}));
+
+vi.mock("#/hooks/query/use-experimental-features", () => ({
+  useExperimentalFeatures: () => ({
+    data: projectsFeature.enabled ? [{ key: "projects", enabled: true }] : [],
+  }),
+  useIsExperimentalFeatureEnabled: (key: string) =>
+    key === "projects" && projectsFeature.enabled,
+}));
+
+vi.mock("#/hooks/query/use-active-conversation", () => ({
+  useActiveConversation: () => ({ data: activeConversation.data }),
+}));
+
+vi.mock("#/hooks/query/use-factories", () => ({
+  useFactoriesSupported: () => ({
+    isLoading: false,
+    isSupported: factoriesSupport.isSupported,
+  }),
+}));
 
 vi.mock("#/hooks/query/use-config", () => ({
   useConfig: () => ({ data: { feature_flags: {} } }),
@@ -193,9 +225,37 @@ vi.mock("#/components/features/backends/manage-backends-modal", () => ({
 }));
 
 vi.mock("#/components/features/sidebar/sidebar-conversation-list", () => ({
-  SidebarConversationList: () => (
-    <div data-testid="sidebar-conversation-list" />
-  ),
+  SidebarConversationList: () => {
+    const [menuOpen, setMenuOpen] = React.useState(false);
+    const triggerRef = React.useRef<HTMLButtonElement>(null);
+    useCloseOnEscape(
+      sidebarConversationListMockState.renderNestedEscapeMenu && menuOpen,
+      () => setMenuOpen(false),
+      triggerRef,
+    );
+
+    if (!sidebarConversationListMockState.renderNestedEscapeMenu) {
+      return <div data-testid="sidebar-conversation-list" />;
+    }
+
+    return (
+      <div data-testid="sidebar-conversation-list">
+        <button
+          ref={triggerRef}
+          type="button"
+          data-testid="nested-menu-trigger"
+          onClick={() => setMenuOpen(true)}
+        >
+          Open nested menu
+        </button>
+        {menuOpen ? (
+          <button type="button" data-testid="nested-menu-item">
+            Nested menu item
+          </button>
+        ) : null}
+      </div>
+    );
+  },
 }));
 
 vi.mock("#/hooks/use-settings-nav-items", () => ({
@@ -214,27 +274,41 @@ function getDesktopSidebar(collapsed?: boolean): HTMLElement {
   return sidebar;
 }
 
-function renderSidebar(currentPath: string) {
+function renderSidebar(
+  currentPath: string,
+  currentSearch = "",
+  conversationId: string | null = null,
+) {
   const navigate = vi.fn();
-  const value: NavigationContextValue = {
-    currentPath,
-    conversationId: null,
-    isNavigating: false,
-    navigate,
+  const queryClient = new QueryClient();
+  const renderAt = (path: string, convId: string | null) => {
+    const value: NavigationContextValue = {
+      currentPath: path,
+      currentSearch,
+      conversationId: convId,
+      isNavigating: false,
+      navigate,
+    };
+    return (
+      <QueryClientProvider client={queryClient}>
+        <NavigationProvider value={value}>
+          <SidebarMobileNavProvider>
+            <Sidebar />
+            <SidebarMobileMenuBar />
+          </SidebarMobileNavProvider>
+        </NavigationProvider>
+      </QueryClientProvider>
+    );
   };
 
-  const rendered = render(
-    <QueryClientProvider client={new QueryClient()}>
-      <NavigationProvider value={value}>
-        <SidebarMobileNavProvider>
-          <Sidebar />
-          <SidebarMobileMenuBar />
-        </SidebarMobileNavProvider>
-      </NavigationProvider>
-    </QueryClientProvider>,
-  );
+  const rendered = render(renderAt(currentPath, conversationId));
 
-  return { ...rendered, navigate };
+  return {
+    ...rendered,
+    navigate,
+    rerenderAt: (path: string) =>
+      rendered.rerender(renderAt(path, conversationId)),
+  };
 }
 
 describe("Sidebar", () => {
@@ -243,11 +317,16 @@ describe("Sidebar", () => {
     // Zustand store is a module singleton; reset it so collapsed state from
     // a prior test doesn't bleed into this one.
     useSidebarStore.setState({ collapsed: false });
+    sidebarConversationListMockState.renderNestedEscapeMenu = false;
+    factoriesSupport.isSupported = false;
+    projectsFeature.enabled = false;
+    activeConversation.data = undefined;
   });
 
   afterEach(() => {
     window.localStorage.clear();
     useSidebarStore.setState({ collapsed: false });
+    sidebarConversationListMockState.renderNestedEscapeMenu = false;
   });
 
   it("opens and closes the mobile navigation drawer from the menu button", async () => {
@@ -270,6 +349,16 @@ describe("Sidebar", () => {
         screen.queryByTestId("sidebar-mobile-drawer"),
       ).not.toBeInTheDocument();
     });
+  });
+
+  it("applies safe-area padding to the fixed mobile drawer", () => {
+    renderSidebar("/conversations");
+
+    fireEvent.click(screen.getByTestId("sidebar-mobile-menu-toggle"));
+
+    const drawer = screen.getByTestId("sidebar-mobile-drawer");
+    expect(drawer).toHaveClass("mobile-sidebar-drawer-safe-area");
+    expect(drawer).not.toHaveClass("pb-2", "pl-2.5", "pr-0");
   });
 
   it("keeps the CSS drawer and backdrop timing in step with removal", async () => {
@@ -387,6 +476,29 @@ describe("Sidebar", () => {
     });
 
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("lets a nested Escape layer close before the mobile drawer", () => {
+    sidebarConversationListMockState.renderNestedEscapeMenu = true;
+    renderSidebar("/conversations");
+    const toggle = screen.getByTestId("sidebar-mobile-menu-toggle");
+    fireEvent.click(toggle);
+
+    const drawer = screen.getByTestId("sidebar-mobile-drawer");
+    const nestedTrigger = within(drawer).getByTestId("nested-menu-trigger");
+    fireEvent.click(nestedTrigger);
+    expect(within(drawer).getByTestId("nested-menu-item")).toBeInTheDocument();
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    expect(
+      within(drawer).queryByTestId("nested-menu-item"),
+    ).not.toBeInTheDocument();
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(document.activeElement).toBe(nestedTrigger);
 
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -637,6 +749,53 @@ describe("Sidebar", () => {
     ).toBeTruthy();
   });
 
+  it("hides the Factories link when the automation service has no factories", () => {
+    renderSidebar("/conversations");
+
+    expect(
+      screen.queryByTestId("sidebar-factories-link"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("links to the factories list when the automation service has factories", () => {
+    factoriesSupport.isSupported = true;
+
+    renderSidebar("/conversations");
+
+    const link = screen.getByTestId("sidebar-factories-link");
+    expect(link).toHaveTextContent("Factories");
+    expect(link).toHaveAttribute("href", "/factories");
+  });
+
+  it("keeps Factories selected on an automation page opened from a factory", () => {
+    factoriesSupport.isSupported = true;
+
+    renderSidebar("/automations/setup", "?factory=factory-1");
+
+    expect(screen.getByTestId("sidebar-factories-link")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByTestId("sidebar-automations-link")).toHaveAttribute(
+      "aria-current",
+      "false",
+    );
+  });
+
+  it("selects Automate on the same pages when no factory is in play", () => {
+    factoriesSupport.isSupported = true;
+
+    renderSidebar("/automations/setup");
+
+    expect(screen.getByTestId("sidebar-automations-link")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByTestId("sidebar-factories-link")).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
   it("renders icons for every top-level nav item so they remain meaningful in the collapsed rail", () => {
     renderSidebar("/conversations");
 
@@ -707,6 +866,35 @@ describe("Sidebar", () => {
       automations.compareDocumentPosition(terminal) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("hides the global terminal entry inside a project and restores it on exit", () => {
+    projectsFeature.enabled = true;
+    const { rerenderAt } = renderSidebar("/projects/proj-1");
+
+    // In a project the rail collapses to the "All projects" back link.
+    expect(screen.getByTestId("sidebar-projects-link")).toHaveTextContent(
+      "All projects",
+    );
+    expect(
+      screen.queryByTestId("sidebar-terminal-link"),
+    ).not.toBeInTheDocument();
+
+    rerenderAt("/conversations");
+
+    // Back in regular navigation the terminal entry returns.
+    expect(screen.getByTestId("sidebar-terminal-link")).toBeInTheDocument();
+  });
+
+  it("hides the global terminal entry for a conversation that belongs to a project", () => {
+    projectsFeature.enabled = true;
+    activeConversation.data = { tags: { project: "proj-1" } };
+    renderSidebar("/conversations", "", "conv-1");
+
+    expect(screen.getByTestId("sidebar-projects-link")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("sidebar-terminal-link"),
+    ).not.toBeInTheDocument();
   });
 
   it("pins and unpins a sidebar page as the home route without navigating", () => {
