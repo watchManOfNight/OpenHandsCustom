@@ -127,6 +127,7 @@
     "test:deploy:wsl": "node --test --test-isolation=none docker/checks/*.unit.mjs",
     "test:bdd": "node scripts/bdd.mjs",
     "test:scripts": "node --test \"scripts/gates/*.unit.mjs\" \"scripts/*.unit.mjs\" \"docker/checks/*.unit.mjs\"",
+    "test:timezones": "npm run make-i18n && cross-env TZ=America/New_York vitest run __tests__/components/conversation-events/chat/messages-step-disclosure.test.tsx __tests__/utils/format-time-delta.test.ts && cross-env TZ=Asia/Seoul vitest run __tests__/components/conversation-events/chat/messages-step-disclosure.test.tsx __tests__/utils/format-time-delta.test.ts",
     "ub:gate": "node scripts/ub-gate.mjs",
     "ub:mutate": "node scripts/ub-gate.mjs mutate"
   },
