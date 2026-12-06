@@ -2,12 +2,348 @@
   "note": "Accepted CRAP debt, recorded per function. The gate fails on any offender that is not recorded here, and on any recorded function whose complexity rose above the value below: debt may only shrink. A recorded function that is no longer over the threshold is reported as stale so its entry gets deleted. Raise a complexity value deliberately when the function genuinely must grow; that is a review decision, not a build fix.",
   "entries": [
     {
+      "namespace": "api.agent-server-adapter",
+      "name": "buildRuntimeServicesSystemSuffix",
+      "complexity": 21,
+      "crap": 25.3393,
+      "file": "src/api/agent-server-adapter.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.agent-server-adapter",
+      "name": "buildStartConversationRequest",
+      "complexity": 36,
+      "crap": 36.0041,
+      "file": "src/api/agent-server-adapter.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.agent-server-adapter",
+      "name": "getConversationRuntimeOptions",
+      "complexity": 13,
+      "crap": 13,
+      "file": "src/api/agent-server-adapter.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.agent-server-adapter",
+      "name": "toAppConversation",
+      "complexity": 61,
+      "crap": 63.9074,
+      "file": "src/api/agent-server-adapter.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.automation-form-session",
+      "name": "normalizeDraft",
+      "complexity": 38,
+      "crap": 38.0044,
+      "file": "src/api/automation-form-session.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.automation-form-session",
+      "name": "normalizeFieldMetadata",
+      "complexity": 13,
+      "crap": 13.0413,
+      "file": "src/api/automation-form-session.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.automation-form-session",
+      "name": "normalizeFormPatch",
+      "complexity": 13,
+      "crap": 13,
+      "file": "src/api/automation-form-session.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.automation-form-session",
+      "name": "patchAutomationFormSession",
+      "complexity": 34,
+      "crap": 37.3703,
+      "file": "src/api/automation-form-session.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.automation-service.automation-service.api.AutomationService",
+      "name": "uploadAutomationTarball",
+      "complexity": 6,
+      "crap": 13.776,
+      "file": "src/api/automation-service/automation-service/api/AutomationService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.automation-service.automation-service.api",
+      "name": "automationCreateEndpointForTarget",
+      "complexity": 6,
+      "crap": 18.348,
+      "file": "src/api/automation-service/automation-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.automation-service.automation-service.api",
+      "name": "buildCreateAutomationRequest",
+      "complexity": 14,
+      "crap": 14.1693,
+      "file": "src/api/automation-service/automation-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.automation-service.automation-service.api",
+      "name": "normalizeDraftResponse",
+      "complexity": 21,
+      "crap": 31.6971,
+      "file": "src/api/automation-service/automation-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.automation-service.automation-service.api",
+      "name": "normalizeValidationErrors",
+      "complexity": 11,
+      "crap": 13.2945,
+      "file": "src/api/automation-service/automation-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.bash-service.interactive-bash-session.InteractiveBashSession",
+      "name": "execute",
+      "complexity": 23,
+      "crap": 29.5011,
+      "file": "src/api/bash-service/interactive-bash-session.ts",
+      "reason": "One method handles prompting, sentinel framing and both output kinds at 76.9% coverage. Splitting it is the fix; covering more will not bring 23 under 10."
+    },
+    {
+      "namespace": "api.canvas-extensions-service.CanvasExtensionsService",
+      "name": "requestAgentServer",
+      "complexity": 5,
+      "crap": 11.1035,
+      "file": "src/api/canvas-extensions-service/CanvasExtensionsService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.canvas-extensions-service",
+      "name": "createAppBackendViewClient",
+      "complexity": 11,
+      "crap": 12.5762,
+      "file": "src/api/canvas-extensions-service.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.cloud.conversation-service.api",
+      "name": "overlayStoredRepoSelection",
+      "complexity": 15,
+      "crap": 15.0211,
+      "file": "src/api/cloud/conversation-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.cloud.organization-service.api",
+      "name": "getCloudOrganizationMe",
+      "complexity": 9,
+      "crap": 13.2715,
+      "file": "src/api/cloud/organization-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.cloud.settings-service.api",
+      "name": "deriveAgentSettings",
+      "complexity": 13,
+      "crap": 13,
+      "file": "src/api/cloud/settings-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.cloud.settings-service.api",
+      "name": "fetchCloudIntegrationsConfig",
+      "complexity": 14,
+      "crap": 14,
+      "file": "src/api/cloud/settings-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.conversation-service.agent-server-conversation-service.api.AgentServerConversationService",
+      "name": "createConversation",
+      "complexity": 59,
+      "crap": 59.0395,
+      "file": "src/api/conversation-service/agent-server-conversation-service/api/AgentServerConversationService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.conversation-service.agent-server-conversation-service.api.AgentServerConversationService",
+      "name": "createLocalPlanningConversation",
+      "complexity": 12,
+      "crap": 12,
+      "file": "src/api/conversation-service/agent-server-conversation-service/api/AgentServerConversationService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.conversation-service.agent-server-conversation-service.api.AgentServerConversationService",
+      "name": "getConversationSecretRefs",
+      "complexity": 6,
+      "crap": 10.5,
+      "file": "src/api/conversation-service/agent-server-conversation-service/api/AgentServerConversationService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.conversation-service.agent-server-conversation-service.api.AgentServerConversationService",
+      "name": "getLocalPlanningConversationIds",
+      "complexity": 12,
+      "crap": 12,
+      "file": "src/api/conversation-service/agent-server-conversation-service/api/AgentServerConversationService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.conversation-service.agent-server-conversation-service.api.AgentServerConversationService",
+      "name": "sendMessage",
+      "complexity": 16,
+      "crap": 16,
+      "file": "src/api/conversation-service/agent-server-conversation-service/api/AgentServerConversationService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.conversation-service.agent-server-conversation-service.api.AgentServerConversationService",
+      "name": "updateConversationRepository",
+      "complexity": 10,
+      "crap": 10.1953,
+      "file": "src/api/conversation-service/agent-server-conversation-service/api/AgentServerConversationService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.conversation-service.agent-server-conversation-service.api",
+      "name": "addRuntimeOpenHandsCredentialIfNeeded",
+      "complexity": 15,
+      "crap": 18.5156,
+      "file": "src/api/conversation-service/agent-server-conversation-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.conversation-service.agent-server-conversation-service.api",
+      "name": "normalizeAcpEfforts",
+      "complexity": 4,
+      "crap": 13.2592,
+      "file": "src/api/conversation-service/agent-server-conversation-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.conversation-service.agent-server-conversation-service.api",
+      "name": "readConversationSearchPage",
+      "complexity": 14,
+      "crap": 15.1781,
+      "file": "src/api/conversation-service/agent-server-conversation-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.conversation-service.agent-server-conversation-service.api",
+      "name": "resolveCloudConversationRuntime",
+      "complexity": 17,
+      "crap": 18.905,
+      "file": "src/api/conversation-service/agent-server-conversation-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.mcp-service.mcp-service.api.McpService",
+      "name": "authorizeOAuth",
+      "complexity": 23,
+      "crap": 23,
+      "file": "src/api/mcp-service/mcp-service/api/McpService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.mcp-service.mcp-service.api.McpService",
+      "name": "testRemoteServerViaCloud",
+      "complexity": 10,
+      "crap": 11.3027,
+      "file": "src/api/mcp-service/mcp-service/api/McpService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.mcp-service.mcp-service.api",
+      "name": "getMcpProbeOptions",
+      "complexity": 6,
+      "crap": 18.348,
+      "file": "src/api/mcp-service/mcp-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.mcp-service.mcp-service.api",
+      "name": "oauthStatusToTestResponse",
+      "complexity": 10,
+      "crap": 10.0171,
+      "file": "src/api/mcp-service/mcp-service/api.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.projects-service.projects-service.api.ProjectsService",
+      "name": "listArtifacts",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/projects-service/projects-service/api/ProjectsService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.projects-service.projects-service.api.ProjectsService",
+      "name": "listConversations",
+      "complexity": 7,
+      "crap": 56,
+      "file": "src/api/projects-service/projects-service/api/ProjectsService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.projects-service.projects-service.api.ProjectsService",
+      "name": "listMemory",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/projects-service/projects-service/api/ProjectsService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.projects-service.projects-service.api.ProjectsService",
+      "name": "listProjects",
+      "complexity": 6,
+      "crap": 42,
+      "file": "src/api/projects-service/projects-service/api/ProjectsService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.projects-service.projects-service.api.ProjectsService",
+      "name": "readMemory",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/projects-service/projects-service/api/ProjectsService.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "close",
+      "complexity": 4,
+      "crap": 20,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "constructor",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
       "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
       "name": "handleControl",
       "complexity": 9,
       "crap": 90,
       "file": "src/api/runtime-service/pty-attachment.api.ts",
       "reason": "The PTY attachment transport has no test of its own: sandbox-terminal.test.tsx stubs it, so this function scores at 0% coverage. Cover it or split it, then delete this entry."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "onMessage",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
     },
     {
       "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
@@ -18,10 +354,18 @@
       "reason": "Same missing test as handleControl: 0% coverage, so CRAP is complexity squared."
     },
     {
-      "namespace": "api.runtime-service.pty-attachment.api",
-      "name": "toSessionInfo",
-      "complexity": 6,
-      "crap": 42,
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "parseControl",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
+      "name": "write",
+      "complexity": 3,
+      "crap": 12,
       "file": "src/api/runtime-service/pty-attachment.api.ts",
       "reason": "Same missing test as handleControl: 0% coverage."
     },
@@ -42,76 +386,564 @@
       "reason": "Same missing test as handleControl: 0% coverage."
     },
     {
-      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
-      "name": "constructor",
+      "namespace": "api.runtime-service.pty-attachment.api",
+      "name": "toSessionInfo",
+      "complexity": 6,
+      "crap": 42,
+      "file": "src/api/runtime-service/pty-attachment.api.ts",
+      "reason": "Same missing test as handleControl: 0% coverage."
+    },
+    {
+      "namespace": "api.workspace-upload-path",
+      "name": "resolveConversationUploadWorkingDir",
+      "complexity": 17,
+      "crap": 17,
+      "file": "src/api/workspace-upload-path.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.event-content-helpers.should-render-event",
+      "name": "shouldRenderEvent",
+      "complexity": 22,
+      "crap": 22.2042,
+      "file": "src/components/conversation-events/chat/event-content-helpers/should-render-event.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.event-message-components.critic-result-display",
+      "name": "CriticResultDisplay",
+      "complexity": 17,
+      "crap": 37.9057,
+      "file": "src/components/conversation-events/chat/event-message-components/critic-result-display.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.event-message-components.critic-result-display",
+      "name": "FeaturesBreakdown",
+      "complexity": 13,
+      "crap": 16.4282,
+      "file": "src/components/conversation-events/chat/event-message-components/critic-result-display.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.event-message-components.generic-event-message-wrapper",
+      "name": "GenericEventMessageWrapper",
+      "complexity": 14,
+      "crap": 15.394,
+      "file": "src/components/conversation-events/chat/event-message-components/generic-event-message-wrapper.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.event-message-components.generic-event-message-wrapper",
+      "name": "getSkillKnowledge",
+      "complexity": 6,
+      "crap": 13.776,
+      "file": "src/components/conversation-events/chat/event-message-components/generic-event-message-wrapper.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.event-message-components.user-assistant-event-message",
+      "name": "UserAssistantEventMessageComponent",
+      "complexity": 34,
+      "crap": 35.0477,
+      "file": "src/components/conversation-events/chat/event-message-components/user-assistant-event-message.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.event-message",
+      "name": "EventMessageComponent",
+      "complexity": 50,
+      "crap": 76.1688,
+      "file": "src/components/conversation-events/chat/event-message.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.event-thought-helpers",
+      "name": "getThoughtSourceAction",
+      "complexity": 12,
+      "crap": 13.6905,
+      "file": "src/components/conversation-events/chat/event-thought-helpers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.group-events",
+      "name": "getGroupKey",
+      "complexity": 11,
+      "crap": 11.166,
+      "file": "src/components/conversation-events/chat/group-events.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.group-events",
+      "name": "groupEvents",
+      "complexity": 58,
+      "crap": 58.0269,
+      "file": "src/components/conversation-events/chat/group-events.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.group-events",
+      "name": "isGroupableEvent",
+      "complexity": 14,
+      "crap": 14,
+      "file": "src/components/conversation-events/chat/group-events.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.conversation-events.chat.group-events",
+      "name": "isToolRowItem",
+      "complexity": 12,
+      "crap": 12,
+      "file": "src/components/conversation-events/chat/group-events.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.automation-card",
+      "name": "AutomationCard",
+      "complexity": 43,
+      "crap": 68.181,
+      "file": "src/components/features/automations/automation-card.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.automation-list-row",
+      "name": "AutomationListRow",
+      "complexity": 39,
+      "crap": 56.1268,
+      "file": "src/components/features/automations/automation-list-row.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.build-automation-pills",
+      "name": "buildAutomationMetadataPills",
+      "complexity": 13,
+      "crap": 13.0122,
+      "file": "src/components/features/automations/build-automation-pills.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.dashboard.automations-dashboard-controls",
+      "name": "AutomationsDashboardControls",
+      "complexity": 37,
+      "crap": 39.3656,
+      "file": "src/components/features/automations/dashboard/automations-dashboard-controls.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.dashboard.automations-dashboard",
+      "name": "AutomationsDashboard",
+      "complexity": 139,
+      "crap": 144.2273,
+      "file": "src/components/features/automations/dashboard/automations-dashboard.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.dashboard.automations-dashboard",
+      "name": "getDraftKind",
       "complexity": 3,
       "crap": 12,
-      "file": "src/api/runtime-service/pty-attachment.api.ts",
-      "reason": "Same missing test as handleControl: 0% coverage."
+      "file": "src/components/features/automations/dashboard/automations-dashboard.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
     },
     {
-      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
-      "name": "onMessage",
-      "complexity": 3,
-      "crap": 12,
-      "file": "src/api/runtime-service/pty-attachment.api.ts",
-      "reason": "Same missing test as handleControl: 0% coverage."
+      "namespace": "components.features.automations.dashboard.automations-dashboard",
+      "name": "getDraftTriggerSummary",
+      "complexity": 10,
+      "crap": 110,
+      "file": "src/components/features/automations/dashboard/automations-dashboard.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
     },
     {
-      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
-      "name": "parseControl",
-      "complexity": 3,
-      "crap": 12,
-      "file": "src/api/runtime-service/pty-attachment.api.ts",
-      "reason": "Same missing test as handleControl: 0% coverage."
+      "namespace": "components.features.automations.dashboard.automations-dashboard",
+      "name": "matchesSavedDraftSearch",
+      "complexity": 5,
+      "crap": 11.1035,
+      "file": "src/components/features/automations/dashboard/automations-dashboard.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
     },
     {
-      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
-      "name": "write",
-      "complexity": 3,
-      "crap": 12,
-      "file": "src/api/runtime-service/pty-attachment.api.ts",
-      "reason": "Same missing test as handleControl: 0% coverage."
+      "namespace": "components.features.automations.dashboard.automations-dashboard",
+      "name": "SavedDraftsGroup",
+      "complexity": 12,
+      "crap": 12.486,
+      "file": "src/components/features/automations/dashboard/automations-dashboard.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
     },
     {
-      "namespace": "api.runtime-service.pty-attachment.api.PtyAttachment",
-      "name": "close",
-      "complexity": 4,
-      "crap": 20,
-      "file": "src/api/runtime-service/pty-attachment.api.ts",
-      "reason": "Same missing test as handleControl: 0% coverage."
+      "namespace": "components.features.automations.dashboard.use-owner-sections",
+      "name": "useOwnerSections",
+      "complexity": 21,
+      "crap": 21.0135,
+      "file": "src/components/features/automations/dashboard/use-owner-sections.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
     },
     {
-      "namespace": "api.bash-service.interactive-bash-session.InteractiveBashSession",
-      "name": "execute",
+      "namespace": "components.features.automations.detail.activity-log-item",
+      "name": "ActivityLogItem",
+      "complexity": 17,
+      "crap": 17,
+      "file": "src/components/features/automations/detail/activity-log-item.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.detail.detail-header",
+      "name": "DetailHeader",
+      "complexity": 18,
+      "crap": 18.0064,
+      "file": "src/components/features/automations/detail/detail-header.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.detail.kv-store-modal",
+      "name": "KvStoreModal",
       "complexity": 23,
-      "crap": 29.5011,
-      "file": "src/api/bash-service/interactive-bash-session.ts",
-      "reason": "One method handles prompting, sentinel framing and both output kinds at 76.9% coverage. Splitting it is the fix; covering more will not bring 23 under 10."
+      "crap": 23.0571,
+      "file": "src/components/features/automations/detail/kv-store-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
     },
     {
-      "namespace": "hooks.use-terminal",
-      "name": "useTerminal",
-      "complexity": 45,
-      "crap": 64.6005,
-      "file": "src/hooks/use-terminal.ts",
-      "reason": "One hook owns replay, rendering, size fitting and input handling. At complexity 45 the CRAP floor is 45 even fully covered, so this needs splitting."
+      "namespace": "components.features.automations.detail.settings-section",
+      "name": "SettingsSection",
+      "complexity": 12,
+      "crap": 12.0118,
+      "file": "src/components/features/automations/detail/settings-section.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
     },
     {
-      "namespace": "hooks.use-terminal",
-      "name": "canFitTerminal",
-      "complexity": 8,
-      "crap": 16,
-      "file": "src/hooks/use-terminal.ts",
-      "reason": "50% coverage: the branch that decides whether the terminal fits is untested."
+      "namespace": "components.features.automations.git-sync.git-sync-config-form",
+      "name": "GitSyncConfigForm",
+      "complexity": 61,
+      "crap": 61.2778,
+      "file": "src/components/features/automations/git-sync/git-sync-config-form.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
     },
     {
-      "namespace": "hooks.use-interactive-bash",
-      "name": "useInteractiveBash",
-      "complexity": 9,
-      "crap": 19.125,
-      "file": "src/hooks/use-interactive-bash.ts",
-      "reason": "50% coverage: the reconnect path is untested."
+      "namespace": "components.features.automations.recommended-automations-launcher",
+      "name": "RecommendedAutomationsLauncher",
+      "complexity": 80,
+      "crap": 92.8177,
+      "file": "src/components/features/automations/recommended-automations-launcher.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-event-picker",
+      "name": "AutomationEventPicker",
+      "complexity": 27,
+      "crap": 27.3075,
+      "file": "src/components/features/automations/setup/automation-event-picker.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-draft-service",
+      "name": "formFromServerDraft",
+      "complexity": 35,
+      "crap": 36.0582,
+      "file": "src/components/features/automations/setup/automation-setup-draft-service.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-draft-service",
+      "name": "getPluginEntries",
+      "complexity": 5,
+      "crap": 21.748,
+      "file": "src/components/features/automations/setup/automation-setup-draft-service.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-draft-service",
+      "name": "setupDraftFromServerDraft",
+      "complexity": 28,
+      "crap": 71.0196,
+      "file": "src/components/features/automations/setup/automation-setup-draft-service.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-panel",
+      "name": "AutomationSetupPanel",
+      "complexity": 376,
+      "crap": 979.8064,
+      "file": "src/components/features/automations/setup/automation-setup-panel.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-panel",
+      "name": "buildInitialForm",
+      "complexity": 35,
+      "crap": 35,
+      "file": "src/components/features/automations/setup/automation-setup-panel.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-panel",
+      "name": "DraftStatusBar",
+      "complexity": 11,
+      "crap": 11.0441,
+      "file": "src/components/features/automations/setup/automation-setup-panel.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-panel",
+      "name": "EventFields",
+      "complexity": 20,
+      "crap": 20,
+      "file": "src/components/features/automations/setup/automation-setup-panel.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-panel",
+      "name": "ScheduleFields",
+      "complexity": 18,
+      "crap": 18.267,
+      "file": "src/components/features/automations/setup/automation-setup-panel.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-prompt-stack",
+      "name": "AutomationSetupPromptStack",
+      "complexity": 57,
+      "crap": 85.3534,
+      "file": "src/components/features/automations/setup/automation-setup-prompt-stack.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-prompt-stack",
+      "name": "ProfilePill",
+      "complexity": 12,
+      "crap": 12,
+      "file": "src/components/features/automations/setup/automation-setup-prompt-stack.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-prompt-stack",
+      "name": "SetupAgentProfilePill",
+      "complexity": 11,
+      "crap": 12.8906,
+      "file": "src/components/features/automations/setup/automation-setup-prompt-stack.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-prompt-stack",
+      "name": "SetupModelPill",
+      "complexity": 13,
+      "crap": 18.1575,
+      "file": "src/components/features/automations/setup/automation-setup-prompt-stack.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.automations.setup.automation-setup-prompt-stack",
+      "name": "useModelLockedByAgentProfile",
+      "complexity": 11,
+      "crap": 11.968,
+      "file": "src/components/features/automations/setup/automation-setup-prompt-stack.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.canvas-extensions.canvas-extension-card",
+      "name": "CanvasBackendControls",
+      "complexity": 28,
+      "crap": 64.2664,
+      "file": "src/components/features/canvas-extensions/canvas-extension-card.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.canvas-extensions.canvas-extension-card",
+      "name": "CanvasExtensionCard",
+      "complexity": 24,
+      "crap": 27.462,
+      "file": "src/components/features/canvas-extensions/canvas-extension-card.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.chat-add-file-button",
+      "name": "ChatAddFileButton",
+      "complexity": 38,
+      "crap": 42.7705,
+      "file": "src/components/features/chat/chat-add-file-button.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.chat-interface",
+      "name": "ChatInterface",
+      "complexity": 155,
+      "crap": 278.4608,
+      "file": "src/components/features/chat/chat-interface.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.chat-message",
+      "name": "ChatMessage",
+      "complexity": 43,
+      "crap": 44.3365,
+      "file": "src/components/features/chat/chat-message.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.components.chat-input-actions",
+      "name": "ChatInputActions",
+      "complexity": 103,
+      "crap": 141.2763,
+      "file": "src/components/features/chat/components/chat-input-actions.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.components.chat-input-llm-profile-picker",
+      "name": "ChatInputLlmProfileMenuContent",
+      "complexity": 23,
+      "crap": 23.5707,
+      "file": "src/components/features/chat/components/chat-input-llm-profile-picker.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.components.chat-input-llm-profile-picker",
+      "name": "ChatInputLlmProfilePicker",
+      "complexity": 10,
+      "crap": 10.1372,
+      "file": "src/components/features/chat/components/chat-input-llm-profile-picker.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.components.chat-input-profile-picker",
+      "name": "ChatInputProfileMenuContent",
+      "complexity": 11,
+      "crap": 11.0176,
+      "file": "src/components/features/chat/components/chat-input-profile-picker.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.components.conversation-mention-menu",
+      "name": "ConversationMentionMenu",
+      "complexity": 5,
+      "crap": 30,
+      "file": "src/components/features/chat/components/conversation-mention-menu.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.conversation-configuration-modal",
+      "name": "ConversationConfigurationModal",
+      "complexity": 143,
+      "crap": 415.6077,
+      "file": "src/components/features/chat/conversation-configuration-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.conversation-configuration-modal",
+      "name": "SavedMcpSection",
+      "complexity": 13,
+      "crap": 13.127,
+      "file": "src/components/features/chat/conversation-configuration-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.conversation-configuration-modal",
+      "name": "SavedSecretsSection",
+      "complexity": 14,
+      "crap": 15.7723,
+      "file": "src/components/features/chat/conversation-configuration-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.error-message-banner",
+      "name": "ErrorMessageBanner",
+      "complexity": 26,
+      "crap": 27.9708,
+      "file": "src/components/features/chat/error-message-banner.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.generic-event-message",
+      "name": "GenericEventMessage",
+      "complexity": 26,
+      "crap": 26.4748,
+      "file": "src/components/features/chat/generic-event-message.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.git-control-bar",
+      "name": "GitControlBar",
+      "complexity": 52,
+      "crap": 117.849,
+      "file": "src/components/features/chat/git-control-bar.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.message-reactions",
+      "name": "MessageReactions",
+      "complexity": 38,
+      "crap": 38.0535,
+      "file": "src/components/features/chat/message-reactions.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.model-messages",
+      "name": "ModelMessages",
+      "complexity": 16,
+      "crap": 16.1165,
+      "file": "src/components/features/chat/model-messages.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.open-repository-modal",
+      "name": "OpenRepositoryModal",
+      "complexity": 32,
+      "crap": 33.2329,
+      "file": "src/components/features/chat/open-repository-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.pending-user-messages",
+      "name": "PendingUserMessages",
+      "complexity": 12,
+      "crap": 13.152,
+      "file": "src/components/features/chat/pending-user-messages.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.project-message-header-line",
+      "name": "ProjectMessageHeaderLine",
+      "complexity": 5,
+      "crap": 30,
+      "file": "src/components/features/chat/project-message-header-line.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.resolved-conversation-banner",
+      "name": "ResolvedConversationBanner",
+      "complexity": 25,
+      "crap": 25.9601,
+      "file": "src/components/features/chat/resolved-conversation-banner.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.tool-visualizers.primitives.code-block",
+      "name": "CodeBlock",
+      "complexity": 13,
+      "crap": 13.0096,
+      "file": "src/components/features/chat/tool-visualizers/primitives/code-block.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.tool-visualizers.primitives.markdown-file-preview",
+      "name": "getFileEditorEventCommand",
+      "complexity": 10,
+      "crap": 18.7791,
+      "file": "src/components/features/chat/tool-visualizers/primitives/markdown-file-preview.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.chat.tool-visualizers.primitives.markdown-file-preview",
+      "name": "getFileEditorEventPath",
+      "complexity": 10,
+      "crap": 10.1372,
+      "file": "src/components/features/chat/tool-visualizers/primitives/markdown-file-preview.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.command-menu.command-menu-items",
+      "name": "createCommandMenuItems",
+      "complexity": 11,
+      "crap": 11,
+      "file": "src/components/features/command-menu/command-menu-items.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb) and locally extended with the terminal entry (937d0eada); complexity is upstream's plus the local action."
     },
     {
       "namespace": "components.features.command-menu.command-menu",
@@ -122,12 +954,548 @@
       "reason": "Component JSX: every && is a branch and coverage is already 96.7%, so CRAP cannot fall below the complexity. Needs extracting sub-components."
     },
     {
+      "namespace": "components.features.controls.tools-context-menu",
+      "name": "ToolsContextMenu",
+      "complexity": 17,
+      "crap": 31.809,
+      "file": "src/components/features/controls/tools-context-menu.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.advanced-conversation-options-modal",
+      "name": "AdvancedConversationOptionsModal",
+      "complexity": 15,
+      "crap": 15.656,
+      "file": "src/components/features/conversation-panel/advanced-conversation-options-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.cloud-new-conversation-menu",
+      "name": "CloudNewConversationMenu",
+      "complexity": 54,
+      "crap": 176.7082,
+      "file": "src/components/features/conversation-panel/cloud-new-conversation-menu.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-card.conversation-card-actions",
+      "name": "ConversationCardActions",
+      "complexity": 20,
+      "crap": 22.7086,
+      "file": "src/components/features/conversation-panel/conversation-card/conversation-card-actions.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-card.conversation-card-context-menu",
+      "name": "ConversationCardContextMenu",
+      "complexity": 23,
+      "crap": 26.9619,
+      "file": "src/components/features/conversation-panel/conversation-card/conversation-card-context-menu.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-card.conversation-card-footer",
+      "name": "ConversationCardFooter",
+      "complexity": 31,
+      "crap": 35.4491,
+      "file": "src/components/features/conversation-panel/conversation-card/conversation-card-footer.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-card.conversation-card",
+      "name": "ConversationCard",
+      "complexity": 92,
+      "crap": 111.6235,
+      "file": "src/components/features/conversation-panel/conversation-card/conversation-card.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-group-folder-list",
+      "name": "ConversationGroupFolderList",
+      "complexity": 11,
+      "crap": 18.744,
+      "file": "src/components/features/conversation-panel/conversation-group-folder-list.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-group-folder-row",
+      "name": "ConversationGroupFolderRow",
+      "complexity": 16,
+      "crap": 16,
+      "file": "src/components/features/conversation-panel/conversation-group-folder-row.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-layouts-menu",
+      "name": "ConversationLayoutsMenu",
+      "complexity": 22,
+      "crap": 71.8505,
+      "file": "src/components/features/conversation-panel/conversation-layouts-menu.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-panel-list-helpers",
+      "name": "buildGroupLaunch",
+      "complexity": 10,
+      "crap": 10.2915,
+      "file": "src/components/features/conversation-panel/conversation-panel-list-helpers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-panel-list-helpers",
+      "name": "getGroupDiscoveryConversationIds",
+      "complexity": 13,
+      "crap": 13.0616,
+      "file": "src/components/features/conversation-panel/conversation-panel-list-helpers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-panel-list-helpers",
+      "name": "groupConversations",
+      "complexity": 17,
+      "crap": 17.0209,
+      "file": "src/components/features/conversation-panel/conversation-panel-list-helpers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-panel-list-helpers",
+      "name": "nestSubConversations",
+      "complexity": 11,
+      "crap": 11.197,
+      "file": "src/components/features/conversation-panel/conversation-panel-list-helpers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.conversation-panel",
+      "name": "ConversationPanel",
+      "complexity": 247,
+      "crap": 431.9833,
+      "file": "src/components/features/conversation-panel/conversation-panel.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.edit-conversation-tags-modal",
+      "name": "EditConversationTagsModal",
+      "complexity": 15,
+      "crap": 15.0128,
+      "file": "src/components/features/conversation-panel/edit-conversation-tags-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation-panel.shared-conversation-list",
+      "name": "SharedConversationList",
+      "complexity": 12,
+      "crap": 12.168,
+      "file": "src/components/features/conversation-panel/shared-conversation-list.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation.conversation-main.conversation-main",
+      "name": "ConversationMain",
+      "complexity": 80,
+      "crap": 80.3325,
+      "file": "src/components/features/conversation/conversation-main/conversation-main.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation.conversation-name",
+      "name": "ConversationName",
+      "complexity": 37,
+      "crap": 59.4967,
+      "file": "src/components/features/conversation/conversation-name.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation.conversation-tabs.conversation-tabs-context-menu",
+      "name": "ConversationTabsContextMenu",
+      "complexity": 38,
+      "crap": 42.6377,
+      "file": "src/components/features/conversation/conversation-tabs/conversation-tabs-context-menu.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation.conversation-tabs.conversation-tabs",
+      "name": "ConversationTabs",
+      "complexity": 44,
+      "crap": 51.3278,
+      "file": "src/components/features/conversation/conversation-tabs/conversation-tabs.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.conversation.project-badge",
+      "name": "ProjectBadge",
+      "complexity": 5,
+      "crap": 12.4074,
+      "file": "src/components/features/conversation/project-badge.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.diff-viewer.file-diff-viewer",
+      "name": "FileDiffViewer",
+      "complexity": 43,
+      "crap": 65.4176,
+      "file": "src/components/features/diff-viewer/file-diff-viewer.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.factories.add-automations-modal",
+      "name": "AddAutomationsDialog",
+      "complexity": 25,
+      "crap": 25.5804,
+      "file": "src/components/features/factories/add-automations-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.factories.factory-page",
+      "name": "FactoryPage",
+      "complexity": 18,
+      "crap": 18.096,
+      "file": "src/components/features/factories/factory-page.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.factories.worklog.worklog-panel",
+      "name": "WorklogPanel",
+      "complexity": 12,
+      "crap": 12.3651,
+      "file": "src/components/features/factories/worklog/worklog-panel.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.feedback.feedback-button",
+      "name": "FeedbackButton",
+      "complexity": 13,
+      "crap": 13.5704,
+      "file": "src/components/features/feedback/feedback-button.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.home.git-branch-dropdown.git-branch-dropdown",
+      "name": "GitBranchDropdown",
+      "complexity": 32,
+      "crap": 38.5031,
+      "file": "src/components/features/home/git-branch-dropdown/git-branch-dropdown.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.home.git-provider-dropdown.git-provider-dropdown",
+      "name": "GitProviderDropdown",
+      "complexity": 22,
+      "crap": 22,
+      "file": "src/components/features/home/git-provider-dropdown/git-provider-dropdown.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.home.git-repo-dropdown.git-repo-dropdown",
+      "name": "GitRepoDropdown",
+      "complexity": 38,
+      "crap": 38,
+      "file": "src/components/features/home/git-repo-dropdown/git-repo-dropdown.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.home.git-repo-dropdown.use-repository-data",
+      "name": "useRepositoryData",
+      "complexity": 21,
+      "crap": 21,
+      "file": "src/components/features/home/git-repo-dropdown/use-repository-data.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.home.home-chat-launcher",
+      "name": "HomeChatLauncher",
+      "complexity": 118,
+      "crap": 152.965,
+      "file": "src/components/features/home/home-chat-launcher.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.home.repo-selection-form",
+      "name": "RepositorySelectionForm",
+      "complexity": 56,
+      "crap": 71.6952,
+      "file": "src/components/features/home/repo-selection-form.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.home.workspace-dropdown.workspace-dropdown",
+      "name": "WorkspaceDropdown",
+      "complexity": 42,
+      "crap": 55.5241,
+      "file": "src/components/features/home/workspace-dropdown/workspace-dropdown.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.manifest.manifest-setup-dialog",
+      "name": "formatFieldError",
+      "complexity": 9,
+      "crap": 63.2637,
+      "file": "src/components/features/manifest/manifest-setup-dialog.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.manifest.manifest-setup-dialog",
+      "name": "SetupDialog",
+      "complexity": 120,
+      "crap": 135.9415,
+      "file": "src/components/features/manifest/manifest-setup-dialog.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.markdown.markdown-renderer",
+      "name": "MarkdownRendererComponent",
+      "complexity": 10,
+      "crap": 10.0146,
+      "file": "src/components/features/markdown/markdown-renderer.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.mcp-logo-badge",
+      "name": "McpLogoBadge",
+      "complexity": 21,
+      "crap": 21,
+      "file": "src/components/features/mcp-logo-badge.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.mcp-page.install-server-modal",
+      "name": "InstallServerModal",
+      "complexity": 170,
+      "crap": 526.5844,
+      "file": "src/components/features/mcp-page/install-server-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.mcp-page.install-server-modal",
+      "name": "makeInitialState",
+      "complexity": 17,
+      "crap": 17.0706,
+      "file": "src/components/features/mcp-page/install-server-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.mcp-page.marketplace-card",
+      "name": "MarketplaceCard",
+      "complexity": 16,
+      "crap": 40.6481,
+      "file": "src/components/features/mcp-page/marketplace-card.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.onboarding.steps.say-hello-step",
+      "name": "SayHelloStep",
+      "complexity": 12,
+      "crap": 14.25,
+      "file": "src/components/features/onboarding/steps/say-hello-step.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.onboarding.steps.setup-llm-step",
+      "name": "SetupLlmStep",
+      "complexity": 41,
+      "crap": 46.4658,
+      "file": "src/components/features/onboarding/steps/setup-llm-step.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.onboarding.steps.setup-llm-step",
+      "name": "useOnboardingProfileSeed",
+      "complexity": 17,
+      "crap": 17,
+      "file": "src/components/features/onboarding/steps/setup-llm-step.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.projects.new-project-modal",
+      "name": "NewProjectModal",
+      "complexity": 11,
+      "crap": 11.7976,
+      "file": "src/components/features/projects/new-project-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.projects.project-board",
+      "name": "ProjectCard",
+      "complexity": 13,
+      "crap": 13.0122,
+      "file": "src/components/features/projects/project-board.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.projects.project-files",
+      "name": "ProjectFiles",
+      "complexity": 15,
+      "crap": 18.5156,
+      "file": "src/components/features/projects/project-files.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.projects.project-panel.project-panel-files",
+      "name": "ProjectPanelFiles",
+      "complexity": 19,
+      "crap": 35.8428,
+      "file": "src/components/features/projects/project-panel/project-panel-files.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.projects.project-panel.project-panel-prs",
+      "name": "ProjectPanelPullRequests",
+      "complexity": 13,
+      "crap": 13.0616,
+      "file": "src/components/features/projects/project-panel/project-panel-prs.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.projects.project-panel.project-panel-prs",
+      "name": "PullRequestRow",
+      "complexity": 11,
+      "crap": 11,
+      "file": "src/components/features/projects/project-panel/project-panel-prs.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.projects.project-sidebar.project-conversation-list",
+      "name": "ProjectConversationList",
+      "complexity": 17,
+      "crap": 18.0523,
+      "file": "src/components/features/projects/project-sidebar/project-conversation-list.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.agent-canvas-update-card",
+      "name": "AgentCanvasUpdateCard",
+      "complexity": 11,
+      "crap": 11.1045,
+      "file": "src/components/features/settings/agent-canvas-update-card.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.agent-canvas-update-card",
+      "name": "UpdateCommandTabs",
+      "complexity": 10,
+      "crap": 12.1434,
+      "file": "src/components/features/settings/agent-canvas-update-card.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.agent-canvas-version-modal",
+      "name": "AgentCanvasVersionModal",
+      "complexity": 19,
+      "crap": 380,
+      "file": "src/components/features/settings/agent-canvas-version-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.agent-canvas-version-tile",
+      "name": "AgentCanvasVersionTile",
+      "complexity": 11,
+      "crap": 33.5773,
+      "file": "src/components/features/settings/agent-canvas-version-tile.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.llm-profiles.llm-profile-form",
+      "name": "buildProfileLlmConfig",
+      "complexity": 24,
+      "crap": 31.2446,
+      "file": "src/components/features/settings/llm-profiles/llm-profile-form.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.llm-profiles.llm-profile-form",
+      "name": "profileConfigToFormValues",
+      "complexity": 12,
+      "crap": 12.0352,
+      "file": "src/components/features/settings/llm-profiles/llm-profile-form.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.llm-settings.openai-subscription-auth-card",
+      "name": "OpenAISubscriptionAuthCard",
+      "complexity": 34,
+      "crap": 57.45,
+      "file": "src/components/features/settings/llm-settings/openai-subscription-auth-card.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.mcp-settings.mcp-server-form",
+      "name": "MCPServerForm",
+      "complexity": 204,
+      "crap": 312.6131,
+      "file": "src/components/features/settings/mcp-settings/mcp-server-form.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.meta-llm-profiles.meta-profile-editor",
+      "name": "MetaProfileEditor",
+      "complexity": 34,
+      "crap": 39.9248,
+      "file": "src/components/features/settings/meta-llm-profiles/meta-profile-editor.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.meta-llm-profiles.meta-profile-editor",
+      "name": "normalizeConfig",
+      "complexity": 7,
+      "crap": 13.125,
+      "file": "src/components/features/settings/meta-llm-profiles/meta-profile-editor.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.settings.secrets-settings.secret-form",
+      "name": "SecretForm",
+      "complexity": 66,
+      "crap": 66.0045,
+      "file": "src/components/features/settings/secrets-settings/secret-form.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.sidebar.sidebar-nav-link",
+      "name": "SidebarNavLink",
+      "complexity": 24,
+      "crap": 24.9953,
+      "file": "src/components/features/sidebar/sidebar-nav-link.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
       "namespace": "components.features.sidebar.sidebar-rail-body",
       "name": "SidebarRailBody",
-      "complexity": 32,
-      "crap": 32.6232,
+      "complexity": 37,
+      "crap": 37.5442,
       "file": "src/components/features/sidebar/sidebar-rail-body.tsx",
-      "reason": "Component JSX at 91.5% coverage: the score is complexity, so extraction is the fix."
+      "reason": "Complexity 32 -> 37, entirely from upstream v1.49.0 (e46e827bb) project/factories/inProject navigation branches: the pre-merge main (07c3092ca, which already includes our terminal link) still scored 32, so the local terminal entry added no complexity."
+    },
+    {
+      "namespace": "components.features.sidebar.sidebar",
+      "name": "Sidebar",
+      "complexity": 38,
+      "crap": 43.3952,
+      "file": "src/components/features/sidebar/sidebar.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.skills.extensions-navigation",
+      "name": "ExtensionsNavigationLinks",
+      "complexity": 12,
+      "crap": 12.0155,
+      "file": "src/components/features/skills/extensions-navigation.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.skills.skill-card",
+      "name": "SkillCard",
+      "complexity": 12,
+      "crap": 20.6279,
+      "file": "src/components/features/skills/skill-card.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.features.skills.skill-detail-modal",
+      "name": "SkillDetailModal",
+      "complexity": 12,
+      "crap": 27.7528,
+      "file": "src/components/features/skills/skill-detail-modal.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
     },
     {
       "namespace": "components.features.terminal.terminal",
@@ -138,12 +1506,876 @@
       "reason": "Component JSX at 88.9% coverage: the score is complexity, so extraction is the fix."
     },
     {
+      "namespace": "components.shared.filters.enum-filter-dropdown",
+      "name": "EnumFilterDropdown",
+      "complexity": 17,
+      "crap": 17.0132,
+      "file": "src/components/shared/filters/enum-filter-dropdown.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.shared.modals.modal-backdrop",
+      "name": "ModalBackdrop",
+      "complexity": 14,
+      "crap": 14.1289,
+      "file": "src/components/shared/modals/modal-backdrop.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.shared.modals.settings.model-selector",
+      "name": "ModelSelector",
+      "complexity": 31,
+      "crap": 38.688,
+      "file": "src/components/shared/modals/settings/model-selector.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "components.shared.modals.use-modal-focus",
+      "name": "useModalFocus",
+      "complexity": 38,
+      "crap": 44.6852,
+      "file": "src/components/shared/modals/use-modal-focus.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "contexts.active-backend-context",
+      "name": "ActiveBackendProvider",
+      "complexity": 30,
+      "crap": 30.7245,
+      "file": "src/contexts/active-backend-context.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "contexts.conversation-websocket-context",
+      "name": "ConversationWebSocketProvider",
+      "complexity": 238,
+      "crap": 240.9711,
+      "file": "src/contexts/conversation-websocket-context.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "contexts.conversation-websocket-context",
+      "name": "routeSessionFrame",
+      "complexity": 15,
+      "crap": 16.0417,
+      "file": "src/contexts/conversation-websocket-context.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.chat.record-model-switch-message",
+      "name": "seedModelSwitchesFromHistory",
+      "complexity": 14,
+      "crap": 14,
+      "file": "src/hooks/chat/record-model-switch-message.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.chat.use-clamp-drag-selection",
+      "name": "useClampDragSelection",
+      "complexity": 21,
+      "crap": 21.9293,
+      "file": "src/hooks/chat/use-clamp-drag-selection.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.chat.use-conversation-mention-picker",
+      "name": "useConversationMentionPicker",
+      "complexity": 31,
+      "crap": 68.9133,
+      "file": "src/hooks/chat/use-conversation-mention-picker.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.mutation.sync-active-agent-kind",
+      "name": "syncAgentSettingsKindAfterProfileActivation",
+      "complexity": 8,
+      "crap": 12.096,
+      "file": "src/hooks/mutation/sync-active-agent-kind.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.mutation.sync-active-agent-kind",
+      "name": "syncAgentSettingsKindAfterProfileSave",
+      "complexity": 9,
+      "crap": 10.2656,
+      "file": "src/hooks/mutation/sync-active-agent-kind.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.mutation.use-create-conversation",
+      "name": "useCreateConversation",
+      "complexity": 23,
+      "crap": 23.0907,
+      "file": "src/hooks/mutation/use-create-conversation.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.mutation.use-fork-conversation",
+      "name": "useForkConversation",
+      "complexity": 11,
+      "crap": 11.121,
+      "file": "src/hooks/mutation/use-fork-conversation.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.query.use-backends-health",
+      "name": "probeBackend",
+      "complexity": 13,
+      "crap": 13.0413,
+      "file": "src/hooks/query/use-backends-health.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.query.use-backends-health",
+      "name": "useBackendsHealth",
+      "complexity": 37,
+      "crap": 38.0868,
+      "file": "src/hooks/query/use-backends-health.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.query.use-branch-data",
+      "name": "useBranchData",
+      "complexity": 21,
+      "crap": 21,
+      "file": "src/hooks/query/use-branch-data.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.query.use-git-repositories",
+      "name": "useGitRepositories",
+      "complexity": 29,
+      "crap": 29,
+      "file": "src/hooks/query/use-git-repositories.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.query.use-native-git-integrations",
+      "name": "useNativeGitIntegrations",
+      "complexity": 21,
+      "crap": 21,
+      "file": "src/hooks/query/use-native-git-integrations.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.query.use-search-branches",
+      "name": "useSearchBranches",
+      "complexity": 7,
+      "crap": 14.9519,
+      "file": "src/hooks/query/use-search-branches.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.query.use-task-polling",
+      "name": "storeTaskPlugins",
+      "complexity": 13,
+      "crap": 16.4282,
+      "file": "src/hooks/query/use-task-polling.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.query.use-task-polling",
+      "name": "useTaskPolling",
+      "complexity": 20,
+      "crap": 20.3005,
+      "file": "src/hooks/query/use-task-polling.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.query.use-task-polling",
+      "name": "useTaskPollingController",
+      "complexity": 26,
+      "crap": 29.1296,
+      "file": "src/hooks/query/use-task-polling.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-auto-refresh-files-on-edit",
+      "name": "useAutoRefreshFilesOnEdit",
+      "complexity": 16,
+      "crap": 16.0933,
+      "file": "src/hooks/use-auto-refresh-files-on-edit.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-budget-limit-error",
+      "name": "useBudgetLimitError",
+      "complexity": 10,
+      "crap": 10.0244,
+      "file": "src/hooks/use-budget-limit-error.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-chat-input-llm-profile-state",
+      "name": "profileForActiveLlm",
+      "complexity": 10,
+      "crap": 10.0204,
+      "file": "src/hooks/use-chat-input-llm-profile-state.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-chat-input-llm-profile-state",
+      "name": "useChatInputLlmProfileState",
+      "complexity": 132,
+      "crap": 141.0759,
+      "file": "src/hooks/use-chat-input-llm-profile-state.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-conversation-name-context-menu",
+      "name": "useConversationNameContextMenu",
+      "complexity": 36,
+      "crap": 36,
+      "file": "src/hooks/use-conversation-name-context-menu.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-interactive-bash",
+      "name": "useInteractiveBash",
+      "complexity": 9,
+      "crap": 19.125,
+      "file": "src/hooks/use-interactive-bash.ts",
+      "reason": "50% coverage: the reconnect path is untested."
+    },
+    {
+      "namespace": "hooks.use-left-edge-swipe",
+      "name": "useLeftEdgeSwipe",
+      "complexity": 18,
+      "crap": 18,
+      "file": "src/hooks/use-left-edge-swipe.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-live-conversation-metrics",
+      "name": "useLiveConversationMetrics",
+      "complexity": 18,
+      "crap": 20.9297,
+      "file": "src/hooks/use-live-conversation-metrics.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-remembered-repository-selection",
+      "name": "useRememberedRepositorySelection",
+      "complexity": 19,
+      "crap": 19,
+      "file": "src/hooks/use-remembered-repository-selection.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-scroll-to-bottom",
+      "name": "useScrollToBottom",
+      "complexity": 11,
+      "crap": 11,
+      "file": "src/hooks/use-scroll-to-bottom.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-settings-nav-items",
+      "name": "useSettingsNavItems",
+      "complexity": 11,
+      "crap": 17.8844,
+      "file": "src/hooks/use-settings-nav-items.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-start-automation-setup",
+      "name": "useStartAutomationSetup",
+      "complexity": 11,
+      "crap": 11,
+      "file": "src/hooks/use-start-automation-setup.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "hooks.use-terminal",
+      "name": "canFitTerminal",
+      "complexity": 8,
+      "crap": 16,
+      "file": "src/hooks/use-terminal.ts",
+      "reason": "50% coverage: the branch that decides whether the terminal fits is untested."
+    },
+    {
+      "namespace": "hooks.use-terminal",
+      "name": "useTerminal",
+      "complexity": 45,
+      "crap": 64.6005,
+      "file": "src/hooks/use-terminal.ts",
+      "reason": "One hook owns replay, rendering, size fitting and input handling. At complexity 45 the CRAP floor is 45 even fully covered, so this needs splitting."
+    },
+    {
+      "namespace": "hooks.use-tracking",
+      "name": "useTracking",
+      "complexity": 6,
+      "crap": 11.8422,
+      "file": "src/hooks/use-tracking.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "manifests.manifest-actions",
+      "name": "useSetupAction",
+      "complexity": 11,
+      "crap": 12.8906,
+      "file": "src/manifests/manifest-actions.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.automation-handlers",
+      "name": "GET */api/automation/v1/drafts",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/mocks/automation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.automation-handlers",
+      "name": "GET */api/automation/v1/tags",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/mocks/automation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.automation-handlers",
+      "name": "PATCH */api/automation/v1/:id",
+      "complexity": 6,
+      "crap": 14.7891,
+      "file": "src/mocks/automation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.automation-handlers",
+      "name": "PATCH */api/automation/v1/drafts/:id",
+      "complexity": 7,
+      "crap": 56,
+      "file": "src/mocks/automation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.automation-handlers",
+      "name": "POST */api/automation/v1",
+      "complexity": 4,
+      "crap": 20,
+      "file": "src/mocks/automation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.automation-handlers",
+      "name": "POST */api/automation/v1/drafts",
+      "complexity": 7,
+      "crap": 56,
+      "file": "src/mocks/automation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.automation-handlers",
+      "name": "POST */api/automation/v1/drafts/:id/dispatch",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/mocks/automation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.automation-handlers",
+      "name": "POST */api/automation/v1/preset/:kind",
+      "complexity": 9,
+      "crap": 90,
+      "file": "src/mocks/automation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.automation-handlers",
+      "name": "validateDraftTrigger",
+      "complexity": 16,
+      "crap": 16.0117,
+      "file": "src/mocks/automation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.automation-handlers",
+      "name": "validateMockDraft",
+      "complexity": 6,
+      "crap": 42,
+      "file": "src/mocks/automation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.conversation-handlers",
+      "name": "GET */api/shared-conversations",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/mocks/conversation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.conversation-handlers",
+      "name": "PATCH */api/conversations/:conversationId/model_router",
+      "complexity": 4,
+      "crap": 20,
+      "file": "src/mocks/conversation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.conversation-handlers",
+      "name": "POST */api/cloud-proxy",
+      "complexity": 12,
+      "crap": 12,
+      "file": "src/mocks/conversation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.conversation-handlers",
+      "name": "POST */api/conversations/:conversationId/mcp",
+      "complexity": 4,
+      "crap": 20,
+      "file": "src/mocks/conversation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.conversation-handlers",
+      "name": "POST */api/conversations/:conversationId/model_router/routes",
+      "complexity": 7,
+      "crap": 56,
+      "file": "src/mocks/conversation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.conversation-handlers",
+      "name": "POST */api/conversations/:conversationId/secrets",
+      "complexity": 4,
+      "crap": 20,
+      "file": "src/mocks/conversation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.conversation-handlers",
+      "name": "searchPaginationEvents",
+      "complexity": 10,
+      "crap": 10.6592,
+      "file": "src/mocks/conversation-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.projects-handlers",
+      "name": "GET */api/git/repositories/:owner/:repo/pull-requests/:number",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/mocks/projects-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.projects-handlers",
+      "name": "GET */api/projects/:projectId/artifacts/:name",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/mocks/projects-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.projects-handlers",
+      "name": "GET */api/projects/:projectId/memory/:name",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/mocks/projects-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.projects-handlers",
+      "name": "POST */api/projects",
+      "complexity": 9,
+      "crap": 90,
+      "file": "src/mocks/projects-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.projects-handlers",
+      "name": "POST */api/projects/:projectId/artifacts",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/mocks/projects-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.settings-handlers",
+      "name": "GET */api/settings",
+      "complexity": 15,
+      "crap": 15.8857,
+      "file": "src/mocks/settings-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.settings-handlers",
+      "name": "PATCH */api/settings",
+      "complexity": 23,
+      "crap": 24.2051,
+      "file": "src/mocks/settings-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "mocks.settings-handlers",
+      "name": "POST */api/v1/settings",
+      "complexity": 14,
+      "crap": 14.497,
+      "file": "src/mocks/settings-handlers.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "root",
+      "name": "App",
+      "complexity": 45,
+      "crap": 45,
+      "file": "src/root.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.agent-settings",
+      "name": "AgentSettingsScreen",
+      "complexity": 274,
+      "crap": 325.6872,
+      "file": "src/routes/agent-settings.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.agent-settings",
+      "name": "buildAgentProfileFields",
+      "complexity": 24,
+      "crap": 24,
+      "file": "src/routes/agent-settings.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.automation-detail",
+      "name": "AutomationDetail",
+      "complexity": 65,
+      "crap": 66.638,
+      "file": "src/routes/automation-detail.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.automation-events",
+      "name": "EventsContent",
+      "complexity": 47,
+      "crap": 62.2657,
+      "file": "src/routes/automation-events.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.automation-setup-new",
+      "name": "AutomationSetupNew",
+      "complexity": 31,
+      "crap": 42.2815,
+      "file": "src/routes/automation-setup-new.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.canvas-extension-page",
+      "name": "CanvasExtensionPage",
+      "complexity": 17,
+      "crap": 26.5974,
+      "file": "src/routes/canvas-extension-page.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.canvas-extensions",
+      "name": "CanvasExtensionsScreen",
+      "complexity": 69,
+      "crap": 145.765,
+      "file": "src/routes/canvas-extensions.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.conversation",
+      "name": "AppContent",
+      "complexity": 36,
+      "crap": 44.8409,
+      "file": "src/routes/conversation.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.factories-list",
+      "name": "FactoriesList",
+      "complexity": 12,
+      "crap": 12.0427,
+      "file": "src/routes/factories-list.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.project",
+      "name": "ProjectPage",
+      "complexity": 24,
+      "crap": 33,
+      "file": "src/routes/project.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.projects",
+      "name": "ProjectsPage",
+      "complexity": 10,
+      "crap": 13.0518,
+      "file": "src/routes/projects.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.root-layout",
+      "name": "MainAppContent",
+      "complexity": 14,
+      "crap": 14,
+      "file": "src/routes/root-layout.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "routes.shared-conversation",
+      "name": "SharedConversation",
+      "complexity": 22,
+      "crap": 22,
+      "file": "src/routes/shared-conversation.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.child-conversation-launch",
+      "name": "launchCloudChild",
+      "complexity": 18,
+      "crap": 19.3271,
+      "file": "src/services/child-conversation-launch.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.child-conversation-launch",
+      "name": "launchLocalChild",
+      "complexity": 13,
+      "crap": 13.169,
+      "file": "src/services/child-conversation-launch.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.child-conversation-launch",
+      "name": "validateLaunchParams",
+      "complexity": 13,
+      "crap": 13,
+      "file": "src/services/child-conversation-launch.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.telemetry",
+      "name": "clearTelemetryData",
+      "complexity": 11,
+      "crap": 15.4815,
+      "file": "src/services/telemetry.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.telemetry",
+      "name": "getFeedbackSurveyQuestion",
+      "complexity": 15,
+      "crap": 15.1302,
+      "file": "src/services/telemetry.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.telemetry",
+      "name": "getTelemetryDistinctIdForConsentSync",
+      "complexity": 9,
+      "crap": 43.1719,
+      "file": "src/services/telemetry.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.telemetry",
+      "name": "initializePostHogClient",
+      "complexity": 10,
+      "crap": 10.3936,
+      "file": "src/services/telemetry.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.telemetry",
+      "name": "isDoNotTrackEnabled",
+      "complexity": 13,
+      "crap": 13.2318,
+      "file": "src/services/telemetry.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.telemetry",
+      "name": "setTelemetryConsent",
+      "complexity": 13,
+      "crap": 13.0211,
+      "file": "src/services/telemetry.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.telemetry",
+      "name": "setTelemetryIdentity",
+      "complexity": 12,
+      "crap": 13.3436,
+      "file": "src/services/telemetry.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.telemetry",
+      "name": "submitPrivateFeedback",
+      "complexity": 15,
+      "crap": 15.225,
+      "file": "src/services/telemetry.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.telemetry",
+      "name": "subscribeTelemetryConsent",
+      "complexity": 4,
+      "crap": 13.2592,
+      "file": "src/services/telemetry.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "services.telemetry",
+      "name": "trackInstall",
+      "complexity": 14,
+      "crap": 17.0625,
+      "file": "src/services/telemetry.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "stores.session-activity-store",
+      "name": "readEntries",
+      "complexity": 14,
+      "crap": 53.8941,
+      "file": "src/stores/session-activity-store.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.automation-edit-draft",
+      "name": "scheduleFields",
+      "complexity": 12,
+      "crap": 15.0864,
+      "file": "src/utils/automation-edit-draft.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.automation-edit-draft",
+      "name": "setupDraftFromAutomation",
+      "complexity": 25,
+      "crap": 25.1625,
+      "file": "src/utils/automation-edit-draft.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.conversation-local-storage",
+      "name": "sanitizeStoredState",
+      "complexity": 25,
+      "crap": 25.0064,
+      "file": "src/utils/conversation-local-storage.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.copy-to-clipboard",
+      "name": "copyToClipboard",
+      "complexity": 12,
+      "crap": 12,
+      "file": "src/utils/copy-to-clipboard.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.decision-closures",
+      "name": "indexDecisionClosures",
+      "complexity": 17,
+      "crap": 17,
+      "file": "src/utils/decision-closures.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.git-diff-stats.LineAligner",
+      "name": "align",
+      "complexity": 13,
+      "crap": 13.7824,
+      "file": "src/utils/git-diff-stats/LineAligner.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.git-diff-stats.LineAligner",
+      "name": "alignAroundAnchors",
+      "complexity": 16,
+      "crap": 32.384,
+      "file": "src/utils/git-diff-stats/LineAligner.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.git-diff-stats.LineAligner",
+      "name": "uniqueRuns",
+      "complexity": 12,
+      "crap": 13.4169,
+      "file": "src/utils/git-diff-stats/LineAligner.tsx",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.git-diff-stats",
+      "name": "countUnifiedDiffStats",
+      "complexity": 11,
+      "crap": 11.166,
+      "file": "src/utils/git-diff-stats.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.git-diff-stats",
+      "name": "matchNearby",
+      "complexity": 16,
+      "crap": 16.2211,
+      "file": "src/utils/git-diff-stats.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.git-diff-stats",
+      "name": "searchRange",
+      "complexity": 17,
+      "crap": 17,
+      "file": "src/utils/git-diff-stats.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.project-message-header",
+      "name": "parseProjectMessageHeader",
+      "complexity": 10,
+      "crap": 10.237,
+      "file": "src/utils/project-message-header.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
       "namespace": "utils.terminal-input",
       "name": "typeKeys",
       "complexity": 11,
       "crap": 11.0207,
       "file": "src/utils/terminal-input.ts",
       "reason": "Complexity 11 at 94.4% coverage: fully covering it would still score 11, so the key handling needs splitting."
+    },
+    {
+      "namespace": "utils.transcript-export.index",
+      "name": "buildTranscriptEntries",
+      "complexity": 82,
+      "crap": 596.207,
+      "file": "src/utils/transcript-export/index.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.transcript-export.index",
+      "name": "eventsToHtml",
+      "complexity": 11,
+      "crap": 17.0509,
+      "file": "src/utils/transcript-export/index.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.transcript-export.index",
+      "name": "eventsToMarkdown",
+      "complexity": 10,
+      "crap": 10.6592,
+      "file": "src/utils/transcript-export/index.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
+    },
+    {
+      "namespace": "utils.transcript-export.index",
+      "name": "getHookDetails",
+      "complexity": 3,
+      "crap": 12,
+      "file": "src/utils/transcript-export/index.ts",
+      "reason": "Imported from upstream v1.49.0 (e46e827bb), not modified locally."
     },
     {
       "namespace": "utils.websocket-url",
