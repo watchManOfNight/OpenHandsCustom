@@ -4,8 +4,13 @@ import { Search, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { I18nKey } from "#/i18n/declaration";
 import { useNavigation } from "#/context/navigation-context";
+import { useActiveBackend } from "#/contexts/active-backend-context";
 import { useCloseOnEscape } from "#/hooks/use-close-on-escape";
 import { useSelectConversationTab } from "#/hooks/use-select-conversation-tab";
+import {
+  SIDEBAR_RAIL_COLLAPSE_MAX_WIDTH,
+  useBreakpoint,
+} from "#/hooks/use-breakpoint";
 import { useCommandMenuStore } from "#/stores/command-menu-store";
 import { useSidebarStore } from "#/stores/sidebar-store";
 import { cn } from "#/utils/utils";
@@ -64,6 +69,7 @@ export function CommandMenu() {
   const { t } = useTranslation("openhands");
   const { navigate, conversationId } = useNavigation();
   const { navigateToTab } = useSelectConversationTab();
+  const { backend } = useActiveBackend();
   const isOpen = useCommandMenuStore((state) => state.isOpen);
   const open = useCommandMenuStore((state) => state.open);
   const close = useCommandMenuStore((state) => state.close);
@@ -71,6 +77,7 @@ export function CommandMenu() {
   const [activeIndex, setActiveIndex] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const optionRefs = React.useRef(new Map<string, HTMLElement>());
+  const isSidebarRailHidden = useBreakpoint(SIDEBAR_RAIL_COLLAPSE_MAX_WIDTH);
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -116,6 +123,8 @@ export function CommandMenu() {
     () =>
       createCommandMenuItems({
         toggleSidebar: () => useSidebarStore.getState().toggleCollapsed(),
+        backendKind: backend.kind,
+        includeDesktopSidebarToggle: !isSidebarRailHidden,
         // Revealing the tab needs the drawer's reveal request, which only the
         // conversation tab selection owns; without a conversation there is no
         // sandbox to open a terminal on, so the entry is not offered.
@@ -123,7 +132,7 @@ export function CommandMenu() {
           ? { openTerminal: () => navigateToTab("terminal") }
           : {}),
       }),
-    [conversationId, navigateToTab],
+    [conversationId, navigateToTab, backend.kind, isSidebarRailHidden],
   );
 
   const filteredItems = React.useMemo(

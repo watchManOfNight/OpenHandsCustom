@@ -276,7 +276,22 @@ export default [
               message:
                 "Use typed @openhands/typescript-client clients instead of constructing HttpClient directly.",
             },
+            {
+              name: "uuid",
+              importNames: ["v4"],
+              message: "Use randomUUID from #/utils/random-uuid.",
+            },
           ],
+        },
+      ],
+      // crypto.randomUUID is SecureContext-only: it is undefined when Canvas
+      // is served over plain HTTP on a non-loopback host (#19514).
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "crypto",
+          property: "randomUUID",
+          message: "Use randomUUID from #/utils/random-uuid.",
         },
       ],
       // All agent-server API access must go through the typed
@@ -500,7 +515,11 @@ export default [
       "src/components/features/command-menu/command-menu.tsx",
       "src/components/features/backends/backend-version.tsx",
       "src/components/features/settings/settings-nav-header.tsx",
+      "src/utils/settings-list-classes.ts",
       "src/components/features/settings/backend-synced-settings-badge.tsx",
+      "src/components/features/settings/agent-canvas-update-card.tsx",
+      "src/components/features/settings/agent-canvas-version-modal.tsx",
+      "src/components/features/settings/agent-canvas-version-tile.tsx",
       "src/utils/custom-toast-handlers.tsx",
       "src/utils/form-control-classes.ts",
       "src/components/features/chat/chat-status-indicator.tsx",
@@ -508,6 +527,9 @@ export default [
       "src/components/features/chat/user-message-body.tsx",
       "src/components/features/conversation/conversation-main/conversation-main.tsx",
       "src/components/features/chat/drag-over.tsx",
+      "src/components/features/images/image-lightbox.tsx",
+      "src/components/features/onboarding/steps/say-hello-step.tsx",
+      "src/components/features/onboarding/steps/setup-llm-step.tsx",
       "src/components/features/chat/git-control-bar-branch-button.tsx",
       "src/components/features/chat/git-control-bar-repo-button.tsx",
       "src/components/features/chat/workspace-mode-selector.tsx",
@@ -530,8 +552,10 @@ export default [
       "src/components/features/chat/tool-visualizers/primitives/markdown-file-preview.tsx",
       "src/components/features/conversation-panel/skills-modal-section.tsx",
       "src/components/features/home/featured-automations/pinned-automation-card.tsx",
+      "src/components/features/home/home-chat-launcher.tsx",
       "src/components/features/markdown/headings.tsx",
       "src/components/features/mcp-page/mcp-logo-stack-badge.tsx",
+      "src/components/features/mcp-logo-badge.tsx",
       "src/components/features/settings/llm-settings/openai-subscription-auth-card.tsx",
       "src/components/features/skills/skill-icon-badge.tsx",
       "src/components/features/skills/build-skill-pills.tsx",
