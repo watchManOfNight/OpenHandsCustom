@@ -19,6 +19,28 @@ import {
   setConversationState,
 } from "#/utils/conversation-local-storage";
 
+const saveText = vi.fn();
+vi.mock("#/api/save-workspace-text", async (original) => ({
+  ...(await original<typeof import("#/api/save-workspace-text")>()),
+  saveWorkspaceText: (...args: unknown[]) => saveText(...args),
+}));
+vi.mock("monaco-editor", () => ({}));
+vi.mock("@monaco-editor/react", () => ({
+  loader: { config: vi.fn() },
+  Editor: ({
+    value,
+    onChange,
+  }: {
+    value: string;
+    onChange: (text: string) => void;
+  }) => (
+    <textarea
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  ),
+}));
+
 // Mocks must be declared before the SUT is imported.
 const useWorkspaceFilesMock = vi.fn();
 const useWorkspaceFileContentMock = vi.fn();
@@ -127,6 +149,42 @@ describe("FilesTab", () => {
         workspace: { working_dir: "/workspace/project" },
       },
     });
+  });
+
+  it("keeps an edit across tab switches and a failed save, then retries", async () => {
+    useActiveConversationMock.mockReturnValue({
+      data: { id: "c1", workspace: { working_dir: "/project" } },
+    });
+    openFile("index.html", "c1");
+    const user = userEvent.setup();
+    renderTab("c1");
+    await user.click(screen.getByTestId("files-tab-edit"));
+    fireEvent.change(await screen.findByRole("textbox"), {
+      target: { value: "draft" },
+    });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await user.click(screen.getByTestId("file-quick-row-close-index.html"));
+    expect(confirm).toHaveBeenCalledOnce();
+    confirm.mockRestore();
+    await user.click(screen.getByText("README.md"));
+    await user.click(screen.getAllByText("index.html")[0]);
+    expect(await screen.findByRole("textbox")).toHaveValue("draft");
+    saveText
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce("saved");
+    await user.click(screen.getByTestId("files-tab-save"));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    await user.click(screen.getByTestId("files-tab-save"));
+    await waitFor(() =>
+      expect(screen.getByTestId("files-tab-save")).toBeDisabled(),
+    );
+    expect(saveText).toHaveBeenLastCalledWith(
+      expect.objectContaining({ path: "index.html", workingDir: "/project" }),
+      expect.stringContaining("hello"),
+      "draft",
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(screen.getByTestId("file-quick-row-close-index.html"));
   });
 
   it("renders the file browser without a Diff/Commits toggle", () => {

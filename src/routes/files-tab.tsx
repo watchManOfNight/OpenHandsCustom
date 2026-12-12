@@ -1,5 +1,13 @@
+import { getActiveBackend } from "#/api/backend-registry/active-store";
+import { isWorkspaceRelativePath } from "#/api/save-workspace-text";
+import {
+  closeFileDraft,
+  useFileDrafts,
+} from "#/components/features/files-tab/use-file-drafts";
 import {
   type CSSProperties,
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -45,6 +53,10 @@ import RefreshIcon from "#/icons/u-refresh.svg?react";
 import LinkExternalIcon from "#/icons/link-external.svg?react";
 import DownloadIcon from "#/icons/u-download.svg?react";
 import { useActiveConversation } from "#/hooks/query/use-active-conversation";
+
+const WorkspaceEditor = lazy(
+  () => import("#/components/features/files-tab/workspace-editor"),
+);
 
 /**
  * Workspace file browser. Diff/Commits live in the sibling Commits
@@ -129,7 +141,45 @@ function FilesTab() {
   // instead, typed `text/plain` so an HTML or SVG file shows its source rather
   // than running script in the canvas origin.
   const selectedFile = selectedFileContent.data;
+  const { backend } = getActiveBackend();
+  const draftId = (path: string | null) =>
+    JSON.stringify([
+      backend.id,
+      backend.connectionRevision,
+      conversationId,
+      workspacePath,
+      path,
+    ]);
+  const editorId = draftId(selectedPath);
+  const editing = useFileDrafts((s) => s.files.has(editorId));
+  const updateDraft = useFileDrafts((s) => s.update);
   const isDataUrl = selectedFile?.staticUrl.startsWith("data:") ?? false;
+  const edit =
+    backend.kind === "local" &&
+    conversationId &&
+    activeConversation?.id === conversationId &&
+    workspacePath &&
+    selectedPath &&
+    isWorkspaceRelativePath(selectedPath) &&
+    selectedFile?.kind === "text" &&
+    selectedFile.text !== null &&
+    !isDataUrl
+      ? () => {
+          const text = selectedFile.text!;
+          updateDraft(editorId, {
+            target: {
+              conversationId,
+              workingDir: workspacePath,
+              path: selectedPath,
+              conversationUrl: activeConversation.conversation_url,
+              sessionApiKey: activeConversation.session_api_key,
+            },
+            text,
+            original: text,
+            status: "editing",
+          });
+        }
+      : null;
   const blobText = isDataUrl ? (selectedFile?.text ?? null) : null;
   const [selectedFileBlobUrl, setSelectedFileBlobUrl] = useState<string | null>(
     null,
@@ -236,7 +286,15 @@ function FilesTab() {
             openPaths={conversationOpenPaths}
             selectedPath={selectedPath}
             onSelectFile={handleSelectFile}
-            onCloseFile={closeOpenPath}
+            onCloseFile={(path) => {
+              if (
+                closeFileDraft(
+                  draftId(path),
+                  t(I18nKey.AUTOMATIONS$DETAIL$KV_DISCARD_PROMPT),
+                )
+              )
+                closeOpenPath(path);
+            }}
             isTreeVisible={isTreeVisible}
             onToggleTree={toggleTreeVisible}
             actions={quickRowActions}
@@ -270,7 +328,11 @@ function FilesTab() {
               className="flex h-full min-h-0 min-w-0 flex-1 flex-col"
               data-testid="files-tab-content"
             >
-              {selectedPath ? (
+              {editing ? (
+                <Suspense fallback={t(I18nKey.FILES$LOADING_FILES)}>
+                  <WorkspaceEditor key={editorId} id={editorId} />
+                </Suspense>
+              ) : selectedPath ? (
                 <>
                   <div className="flex items-center gap-3 px-3 py-1.5 border-b border-border">
                     <SegmentedToggle<ViewMode>
@@ -284,6 +346,16 @@ function FilesTab() {
                       onChange={setFilesTabContentViewMode}
                     />
                     <div className="ml-auto flex items-center gap-1">
+                      {edit && (
+                        <button
+                          type="button"
+                          data-testid="files-tab-edit"
+                          onClick={edit}
+                          className="cursor-pointer rounded-md px-2 py-1 text-xs text-contrast hover:bg-interactive-hover"
+                        >
+                          {t(I18nKey.BUTTON$EDIT)}
+                        </button>
+                      )}
                       {downloadableFile ? (
                         <button
                           type="button"

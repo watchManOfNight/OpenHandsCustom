@@ -105,6 +105,7 @@ describe("vite app build", () => {
               groups?: Array<{
                 name?: string;
                 maxSize?: number;
+                test?: RegExp;
                 entriesAware?: boolean;
               }>;
             };
@@ -112,6 +113,18 @@ describe("vite app build", () => {
         };
       };
     };
+
+    const groups =
+      appBuild.build?.rolldownOptions?.output?.codeSplitting?.groups;
+    const editorGroups = ["base/common/lifecycle", "editor/editor.api"].map(
+      (module) =>
+        groups?.find((group) =>
+          group.test?.test(`/node_modules/monaco-editor/esm/vs/${module}.js`),
+        ),
+    );
+    expect(editorGroups[0]).toBeDefined();
+    expect(editorGroups[0]).toBe(editorGroups[1]);
+    expect(editorGroups[0]?.maxSize).toBeUndefined();
 
     expect(
       appBuild.build?.rolldownOptions?.output?.codeSplitting?.groups,

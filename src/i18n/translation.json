@@ -19133,6 +19133,24 @@
     "ca": "Diff",
     "id": "Diff"
   },
+  "FILES$EDIT_CONFLICT": {
+    "en": "File changed on disk. Copy your edits before reloading.",
+    "ja": "ファイルが更新されました。再読み込みの前に編集内容をコピーしてください。",
+    "zh-CN": "文件已被修改，请先复制你的改动再重新加载。",
+    "zh-TW": "檔案已被修改，請先複製你的變更再重新載入。",
+    "ko-KR": "파일이 변경되었습니다. 다시 로드하기 전에 수정 내용을 복사하세요.",
+    "no": "Filen er endret. Kopier endringene før du laster inn på nytt.",
+    "it": "File modificato. Copia le modifiche prima di ricaricare.",
+    "pt": "O arquivo mudou. Copie suas alterações antes de recarregar.",
+    "es": "El archivo cambió. Copia tus cambios antes de recargar.",
+    "ar": "تغيّر الملف. انسخ تعديلاتك قبل إعادة التحميل.",
+    "fr": "Le fichier a changé. Copiez vos modifications avant de recharger.",
+    "tr": "Dosya değişti. Yeniden yüklemeden önce düzenlemelerinizi kopyalayın.",
+    "de": "Datei geändert. Kopiere deine Änderungen vor dem Neuladen.",
+    "uk": "Файл змінено. Скопіюйте правки перед перезавантаженням.",
+    "ca": "El fitxer ha canviat. Copia els canvis abans de tornar a carregar.",
+    "id": "File berubah. Salin perubahan sebelum memuat ulang."
+  },
   "FILES$RICH": {
     "en": "Rich",
     "ja": "リッチ",
