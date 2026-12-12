@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router";
 
+import { useFileDrafts } from "#/components/features/files-tab/use-file-drafts";
 import FilesTab from "#/routes/files-tab";
 import { downloadBlob } from "#/utils/utils";
 import { displayErrorToast } from "#/utils/custom-toast-handlers";
@@ -116,12 +117,14 @@ async function getTreeWidthProperty(tree: HTMLElement) {
 
 describe("FilesTab", () => {
   beforeEach(() => {
+    saveText.mockReset();
+    useFileDrafts.setState({ files: new Map() });
     useFilesTabStore.setState({
       selectedPath: null,
       selectedConversationId: null,
       openPaths: [],
     });
-    useWorkspaceMutationCounter.setState({ count: 0 });
+    useWorkspaceMutationCounter.setState({ count: 0, saves: 0 });
     localStorage.clear();
 
     useWorkspaceFilesMock.mockReset();
@@ -151,40 +154,158 @@ describe("FilesTab", () => {
     });
   });
 
-  it("keeps an edit across tab switches and a failed save, then retries", async () => {
+  function renderEditable(path: string) {
     useActiveConversationMock.mockReturnValue({
       data: { id: "c1", workspace: { working_dir: "/project" } },
     });
-    openFile("index.html", "c1");
-    const user = userEvent.setup();
-    renderTab("c1");
-    await user.click(screen.getByTestId("files-tab-edit"));
-    fireEvent.change(await screen.findByRole("textbox"), {
-      target: { value: "draft" },
-    });
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    await user.click(screen.getByTestId("file-quick-row-close-index.html"));
-    expect(confirm).toHaveBeenCalledOnce();
-    confirm.mockRestore();
+    useWorkspaceFileContentMock.mockImplementation((name: string) => ({
+      data: {
+        path: name,
+        kind: "text",
+        text: "original",
+        staticUrl: "http://localhost/" + name,
+        mimeType: "text/plain",
+      },
+    }));
+    openFile(path, "c1");
+    const { unmount } = renderTab("c1");
+    return { user: userEvent.setup(), unmount };
+  }
+
+  it("edits code immediately and keeps a dirty tab through cancel, failure and retry", async () => {
+    const { user } = renderEditable("src/main.ts");
+    const editor = await screen.findByRole("textbox");
+    expect(screen.queryByTestId("files-tab-save")).toBeNull();
+    fireEvent.change(editor, { target: { value: "draft" } });
     await user.click(screen.getByText("README.md"));
-    await user.click(screen.getAllByText("index.html")[0]);
+    expect(
+      screen.getByTestId("file-quick-row-item-src/main.ts"),
+    ).toContainElement(screen.getByTestId("file-dirty-src/main.ts"));
+    const close = screen.getByTestId("file-quick-row-close-src/main.ts");
+    await user.click(close);
+    await user.click(screen.getByTestId("file-close-cancel"));
+    await user.click(screen.getByTestId("file-quick-row-item-src/main.ts"));
     expect(await screen.findByRole("textbox")).toHaveValue("draft");
     saveText
       .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValueOnce("saved");
-    await user.click(screen.getByTestId("files-tab-save"));
+    await user.click(close);
+    await user.click(screen.getByTestId("file-close-save"));
     expect(await screen.findByRole("alert")).toBeInTheDocument();
-    await user.click(screen.getByTestId("files-tab-save"));
-    await waitFor(() =>
-      expect(screen.getByTestId("files-tab-save")).toBeDisabled(),
-    );
+    await user.click(screen.getByTestId("file-close-save"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(close).not.toBeInTheDocument();
     expect(saveText).toHaveBeenLastCalledWith(
-      expect.objectContaining({ path: "index.html", workingDir: "/project" }),
-      expect.stringContaining("hello"),
+      expect.objectContaining({ path: "src/main.ts", workingDir: "/project" }),
+      "original",
       "draft",
     );
-    expect(screen.queryByRole("alert")).toBeNull();
-    await user.click(screen.getByTestId("file-quick-row-close-index.html"));
+  });
+
+  it("confirms discarding changes without closing the editor or writing the file", async () => {
+    const { user } = renderEditable("note.txt");
+    const editor = await screen.findByRole("textbox");
+    expect(screen.queryByTestId("files-tab-discard")).toBeNull();
+    fireEvent.change(editor, { target: { value: "draft" } });
+    await user.click(screen.getByTestId("files-tab-discard"));
+    expect(screen.queryByTestId("file-close-save")).toBeNull();
+    await user.click(screen.getByTestId("file-close-cancel"));
+    expect(editor).toHaveValue("draft");
+
+    await user.click(screen.getByTestId("files-tab-discard"));
+    await user.click(screen.getByTestId("file-close-discard"));
+    expect(await screen.findByRole("textbox")).toHaveValue("original");
+    expect(screen.queryByTestId("files-tab-save")).toBeNull();
+    expect(screen.queryByTestId("files-tab-discard")).toBeNull();
+    expect(screen.queryByTestId("file-dirty-note.txt")).toBeNull();
+    expect(saveText).not.toHaveBeenCalled();
+  });
+
+  it("previews Markdown drafts and discards only after confirmation", async () => {
+    const { user } = renderEditable("README.md");
+    expect(screen.getByTestId("file-content-viewer-markdown")).toBeVisible();
+    await user.click(
+      screen.getByTestId("files-tab-content-mode-toggle-option-plain"),
+    );
+    fireEvent.change(await screen.findByRole("textbox"), {
+      target: { value: "# Draft" },
+    });
+    await user.click(
+      screen.getByTestId("files-tab-content-mode-toggle-option-rich"),
+    );
+    expect(await screen.findByRole("heading", { name: "Draft" })).toBeVisible();
+    await user.click(screen.getByTestId("file-quick-row-close-README.md"));
+    await user.click(screen.getByTestId("file-close-discard"));
+    expect(saveText).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("file-quick-row-item-README.md")).toBeNull();
+  });
+
+  it("opens HTML in preview and keeps the editor open after saving", async () => {
+    const { user } = renderEditable("index.html");
+    expect(
+      screen.getByTestId("file-content-viewer-iframe"),
+    ).toBeInTheDocument();
+    const originalUrl = screen
+      .getByTestId("file-content-viewer-iframe")
+      .getAttribute("src");
+    await user.click(
+      screen.getByTestId("files-tab-content-mode-toggle-option-plain"),
+    );
+    fireEvent.change(await screen.findByRole("textbox"), {
+      target: { value: "saved" },
+    });
+    await user.click(
+      screen.getByTestId("files-tab-content-mode-toggle-option-rich"),
+    );
+    const iframe = screen.getByTestId("file-content-viewer-iframe");
+    expect(iframe).toHaveAttribute("sandbox", "");
+    expect(iframe.getAttribute("srcdoc")).toContain("saved");
+    await user.click(
+      screen.getByTestId("files-tab-content-mode-toggle-option-plain"),
+    );
+    const editor = await screen.findByRole("textbox");
+    expect(editor).toHaveValue("saved");
+    saveText.mockResolvedValueOnce("saved");
+    await user.click(screen.getByTestId("files-tab-save"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("file-dirty-index.html")).toBeNull(),
+    );
+    expect(editor).toBeVisible();
+    expect(screen.queryByTestId("files-tab-save")).toBeNull();
+    await user.click(
+      screen.getByTestId("files-tab-content-mode-toggle-option-rich"),
+    );
+    expect(
+      screen.getByTestId("file-content-viewer-iframe").getAttribute("src"),
+    ).not.toBe(originalUrl);
+  });
+
+  it("retains the draft and its original baseline after reopening the panel and detecting a conflict", async () => {
+    const { user, unmount } = renderEditable("note.txt");
+    fireEvent.change(await screen.findByRole("textbox"), {
+      target: { value: "draft" },
+    });
+    unmount();
+    useWorkspaceFileContentMock.mockReturnValue({
+      data: {
+        path: "note.txt",
+        kind: "text",
+        text: "agent change",
+        staticUrl: "http://localhost/note.txt",
+        mimeType: "text/plain",
+      },
+    });
+    renderTab("c1");
+    expect(await screen.findByRole("textbox")).toHaveValue("draft");
+    saveText.mockResolvedValueOnce("conflict");
+    await user.click(screen.getByTestId("files-tab-save"));
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(saveText).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: "c1" }),
+      "original",
+      "draft",
+    );
+    expect(screen.getByRole("textbox")).toHaveValue("draft");
   });
 
   it("renders the file browser without a Diff/Commits toggle", () => {

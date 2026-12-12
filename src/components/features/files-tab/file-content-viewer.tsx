@@ -4,7 +4,7 @@ import { I18nKey } from "#/i18n/declaration";
 import { useColorTheme } from "#/hooks/use-color-theme";
 import { useWorkspaceFileContent } from "#/hooks/query/use-workspace-file-content";
 import {
-  useWorkspaceMutationCounter,
+  useWorkspacePreviewVersion,
   withWorkspaceCacheBuster,
 } from "#/stores/use-workspace-mutation-counter";
 import { MarkdownRenderer } from "#/components/features/markdown/markdown-renderer";
@@ -17,6 +17,7 @@ import type { ViewMode } from "./view-mode";
 interface FileContentViewerProps {
   path: string;
   viewMode: ViewMode;
+  draftText?: string;
 }
 
 const HTML_LIKE_EXTS = new Set(["html", "htm", "svg"]);
@@ -69,7 +70,11 @@ function UnpreviewableFallback({ path }: { path: string }) {
  * load naturally. In `plain` mode we always show the raw bytes as text (or
  * a fallback message for binaries).
  */
-export function FileContentViewer({ path, viewMode }: FileContentViewerProps) {
+export function FileContentViewer({
+  path,
+  viewMode,
+  draftText,
+}: FileContentViewerProps) {
   const { t } = useTranslation("openhands");
   const colorTheme = useColorTheme();
   const isLightTheme = COLOR_THEMES[colorTheme].appearance === "light";
@@ -79,7 +84,7 @@ export function FileContentViewer({ path, viewMode }: FileContentViewerProps) {
   // forcing a fresh fetch of the displayed file even when the *path* hasn't
   // moved. Assets it references (e.g. a `style.css` used by `index.html`)
   // keep their own URLs, so they are not cache-busted by this.
-  const mutationCounter = useWorkspaceMutationCounter((state) => state.count);
+  const mutationCounter = useWorkspacePreviewVersion();
 
   if (query.isLoading) {
     return (
@@ -169,6 +174,20 @@ export function FileContentViewer({ path, viewMode }: FileContentViewerProps) {
 
   // Text-like content.
   if (mimeType === "text/html" || HTML_LIKE_EXTS.has(getExtension(path))) {
+    // A draft has no workspace URL. Keep it isolated from the Canvas origin
+    // and prevent relative or remote requests from the inline document.
+    if (draftText !== undefined) {
+      return (
+        <iframe
+          title={path}
+          srcDoc={`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">${draftText}`}
+          sandbox=""
+          referrerPolicy="no-referrer"
+          data-testid="file-content-viewer-iframe"
+          className="h-full w-full bg-white"
+        />
+      );
+    }
     // Sandbox the preview iframe: `allow-same-origin` keeps the frame on
     // the workspace fileserver's origin so relative `<link href="…">`,
     // `<img src="…">`, etc. continue to resolve, while the absence of
@@ -205,7 +224,7 @@ export function FileContentViewer({ path, viewMode }: FileContentViewerProps) {
           )}
         >
           <MarkdownRenderer
-            content={text ?? ""}
+            content={draftText ?? text ?? ""}
             includeStandard
             includeHeadings
           />

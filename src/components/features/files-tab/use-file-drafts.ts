@@ -1,7 +1,9 @@
 import { create } from "zustand";
-import type { saveWorkspaceText } from "#/api/save-workspace-text";
+import type { QueryClient } from "@tanstack/react-query";
+import { useWorkspaceMutationCounter } from "#/stores/use-workspace-mutation-counter";
+import { saveWorkspaceText } from "#/api/save-workspace-text";
 
-interface Draft {
+export interface Draft {
   target: Parameters<typeof saveWorkspaceText>[0];
   text: string;
   original: string;
@@ -23,15 +25,33 @@ export const useFileDrafts = create<{
     }),
 }));
 
-export function closeFileDraft(id: string, prompt: string) {
+export async function saveFileDraft(id: string, queries: QueryClient) {
   const { files, update } = useFileDrafts.getState();
   const draft = files.get(id);
-  if (!draft) return true;
-  if (
-    draft.status === "saving" ||
-    (draft.text !== draft.original && !window.confirm(prompt))
-  )
+  if (!draft || draft.status === "saving") return false;
+  update(id, { ...draft, status: "saving" });
+  try {
+    const result = await saveWorkspaceText(
+      draft.target,
+      draft.original,
+      draft.text,
+    );
+    if (result === "conflict") {
+      update(id, { ...draft, status: "conflict" });
+      return false;
+    }
+  } catch {
+    update(id, { ...draft, status: "error" });
     return false;
+  }
+  useWorkspaceMutationCounter.getState().recordSave();
+  for (const key of ["file_changes", "file_diff"]) {
+    void queries.invalidateQueries({ queryKey: [key] });
+  }
+  // Keep the model mounted while replacing its on-disk baseline.
+  await queries.invalidateQueries({
+    queryKey: ["workspace-file-content", draft.target.conversationId],
+  });
   update(id, null);
   return true;
 }
@@ -41,7 +61,7 @@ function warnBeforeUnload(event: BeforeUnloadEvent) {
 }
 
 useFileDrafts.subscribe(({ files }) => {
-  if ([...files.values()].some((file) => file.text !== file.original)) {
+  if (files.size) {
     window.addEventListener("beforeunload", warnBeforeUnload);
   } else {
     window.removeEventListener("beforeunload", warnBeforeUnload);

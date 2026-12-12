@@ -32,14 +32,24 @@ import { create } from "zustand";
  */
 interface WorkspaceMutationCounterState {
   count: number;
+  saves: number;
+  recordSave: () => void;
   bump: () => void;
 }
 
 export const useWorkspaceMutationCounter =
   create<WorkspaceMutationCounterState>((set) => ({
     count: Date.now(),
+    saves: 0,
+    recordSave: () => set((state) => ({ saves: state.saves + 1 })),
     bump: () => set((state) => ({ count: state.count + 1 })),
   }));
+
+// A manual save refreshes the text in place. Only static URLs need a
+// new version, since re-keying the text query would unmount Monaco.
+export function useWorkspacePreviewVersion() {
+  return useWorkspaceMutationCounter((state) => state.count + state.saves);
+}
 
 /**
  * Append the current mutation counter as a `v=<n>` query parameter so the

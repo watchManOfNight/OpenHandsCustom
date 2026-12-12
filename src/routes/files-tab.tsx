@@ -1,12 +1,17 @@
+import { Save, Undo2 } from "lucide-react";
+import { FileDraftDialog } from "#/components/features/files-tab/file-draft-dialog";
+import { isMarkdownFilePath } from "#/utils/is-markdown-file-path";
 import { getActiveBackend } from "#/api/backend-registry/active-store";
 import { isWorkspaceRelativePath } from "#/api/save-workspace-text";
 import {
-  closeFileDraft,
+  type Draft,
+  saveFileDraft,
   useFileDrafts,
 } from "#/components/features/files-tab/use-file-drafts";
 import {
   type CSSProperties,
   lazy,
+  memo,
   Suspense,
   useCallback,
   useEffect,
@@ -31,6 +36,7 @@ import {
   useConversationLocalStorageState,
 } from "#/utils/conversation-local-storage";
 import {
+  useWorkspacePreviewVersion,
   useWorkspaceMutationCounter,
   withWorkspaceCacheBuster,
 } from "#/stores/use-workspace-mutation-counter";
@@ -54,6 +60,8 @@ import LinkExternalIcon from "#/icons/link-external.svg?react";
 import DownloadIcon from "#/icons/u-download.svg?react";
 import { useActiveConversation } from "#/hooks/query/use-active-conversation";
 
+// Keystrokes change draft state, but not the workspace tree.
+const MemoizedFileTree = memo(FileTreeView);
 const WorkspaceEditor = lazy(
   () => import("#/components/features/files-tab/workspace-editor"),
 );
@@ -77,7 +85,7 @@ function FilesTab() {
     setFilesTabContentViewMode,
     setFilesTabTreeVisible,
   } = useConversationLocalStorageState(conversationId ?? "");
-  const contentViewMode = persistedState.filesTabContentViewMode;
+
   const isTreeVisible = persistedState.filesTabTreeVisible ?? true;
   const toggleTreeVisible = useCallback(() => {
     setFilesTabTreeVisible?.(!isTreeVisible);
@@ -132,7 +140,7 @@ function FilesTab() {
   // dedupes against `FileContentViewer`'s identical call, so this costs
   // nothing extra.
   const selectedFileContent = useWorkspaceFileContent(selectedPath);
-  const mutationCounter = useWorkspaceMutationCounter((state) => state.count);
+  const mutationCounter = useWorkspacePreviewVersion();
   const bumpWorkspaceMutationCounter = useWorkspaceMutationCounter(
     (state) => state.bump,
   );
@@ -151,11 +159,20 @@ function FilesTab() {
       path,
     ]);
   const editorId = draftId(selectedPath);
-  const editing = useFileDrafts((s) => s.files.has(editorId));
-  const updateDraft = useFileDrafts((s) => s.update);
+  const drafts = useFileDrafts((s) => s.files);
+  const draft = drafts.get(editorId);
+  const [sourceIds, setSourceIds] = useState(() => new Set<string>());
+  const [dialog, setDialog] = useState<{
+    path: string;
+    id: string;
+    action: "close" | "discard";
+  } | null>(null);
+  const pending = dialog ? drafts.get(dialog.id) : undefined;
+  const showDialog = dialog && pending && dialog.id === draftId(dialog.path);
   const isDataUrl = selectedFile?.staticUrl.startsWith("data:") ?? false;
-  const edit =
-    backend.kind === "local" &&
+  const source: Draft | undefined =
+    draft ??
+    (backend.kind === "local" &&
     conversationId &&
     activeConversation?.id === conversationId &&
     workspacePath &&
@@ -164,22 +181,54 @@ function FilesTab() {
     selectedFile?.kind === "text" &&
     selectedFile.text !== null &&
     !isDataUrl
-      ? () => {
-          const text = selectedFile.text!;
-          updateDraft(editorId, {
-            target: {
-              conversationId,
-              workingDir: workspacePath,
-              path: selectedPath,
-              conversationUrl: activeConversation.conversation_url,
-              sessionApiKey: activeConversation.session_api_key,
-            },
-            text,
-            original: text,
-            status: "editing",
-          });
+      ? {
+          target: {
+            conversationId,
+            workingDir: workspacePath,
+            path: selectedPath,
+            conversationUrl: activeConversation.conversation_url,
+            sessionApiKey: activeConversation.session_api_key,
+          },
+          text: selectedFile.text,
+          original: selectedFile.text,
+          status: "editing",
         }
-      : null;
+      : undefined);
+  const previewable =
+    selectedPath &&
+    (isMarkdownFilePath(selectedPath) || /\.html?$/i.test(selectedPath));
+  const editing = source && (!previewable || sourceIds.has(editorId));
+  const contentViewMode = source
+    ? editing
+      ? "plain"
+      : "rich"
+    : persistedState.filesTabContentViewMode;
+  function setSource(id: string, show: boolean) {
+    setSourceIds((previous) => {
+      const next = new Set(previous);
+      if (show) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+  function finishClose(path: string, id: string) {
+    setDialog(null);
+    setSource(id, false);
+    if (useFilesTabStore.getState().selectedConversationId === conversationId)
+      closeOpenPath(path);
+  }
+  function requestClose(path: string) {
+    const id = draftId(path);
+    const file = drafts.get(id);
+    if (!file) finishClose(path, id);
+    else if (file.status !== "saving") setDialog({ path, id, action: "close" });
+  }
+  function errorMessage(file?: Draft) {
+    if (file?.status === "conflict") return t(I18nKey.FILES$EDIT_CONFLICT);
+    if (file?.status === "error")
+      return t(I18nKey.AUTOMATION_SETUP$SAVE_FAILED);
+    return null;
+  }
   const blobText = isDataUrl ? (selectedFile?.text ?? null) : null;
   const [selectedFileBlobUrl, setSelectedFileBlobUrl] = useState<string | null>(
     null,
@@ -286,15 +335,8 @@ function FilesTab() {
             openPaths={conversationOpenPaths}
             selectedPath={selectedPath}
             onSelectFile={handleSelectFile}
-            onCloseFile={(path) => {
-              if (
-                closeFileDraft(
-                  draftId(path),
-                  t(I18nKey.AUTOMATIONS$DETAIL$KV_DISCARD_PROMPT),
-                )
-              )
-                closeOpenPath(path);
-            }}
+            isDirty={(path) => drafts.has(draftId(path))}
+            onCloseFile={requestClose}
             isTreeVisible={isTreeVisible}
             onToggleTree={toggleTreeVisible}
             actions={quickRowActions}
@@ -311,7 +353,7 @@ function FilesTab() {
                     } as CSSProperties
                   }
                 >
-                  <FileTreeView
+                  <MemoizedFileTree
                     paths={paths}
                     selectedPath={selectedPath}
                     onSelectFile={handleSelectFile}
@@ -328,33 +370,85 @@ function FilesTab() {
               className="flex h-full min-h-0 min-w-0 flex-1 flex-col"
               data-testid="files-tab-content"
             >
-              {editing ? (
-                <Suspense fallback={t(I18nKey.FILES$LOADING_FILES)}>
-                  <WorkspaceEditor key={editorId} id={editorId} />
-                </Suspense>
-              ) : selectedPath ? (
+              {selectedPath ? (
                 <>
                   <div className="flex items-center gap-3 px-3 py-1.5 border-b border-border">
-                    <SegmentedToggle<ViewMode>
-                      ariaLabel={t(I18nKey.FILES$RICH)}
-                      testId="files-tab-content-mode-toggle"
-                      value={contentViewMode}
-                      options={[
-                        { value: "rich", label: t(I18nKey.FILES$RICH) },
-                        { value: "plain", label: t(I18nKey.FILES$PLAIN) },
-                      ]}
-                      onChange={setFilesTabContentViewMode}
-                    />
+                    {(!source || previewable) && (
+                      <SegmentedToggle<ViewMode>
+                        ariaLabel={t(
+                          source ? I18nKey.FILES$PREVIEW : I18nKey.FILES$RICH,
+                        )}
+                        testId="files-tab-content-mode-toggle"
+                        value={contentViewMode}
+                        options={[
+                          {
+                            value: "rich",
+                            label: t(
+                              source
+                                ? I18nKey.FILES$PREVIEW
+                                : I18nKey.FILES$RICH,
+                            ),
+                          },
+                          {
+                            value: "plain",
+                            label: t(
+                              source
+                                ? I18nKey.BUTTON$EDIT
+                                : I18nKey.FILES$PLAIN,
+                            ),
+                          },
+                        ]}
+                        onChange={
+                          source
+                            ? (mode) => setSource(editorId, mode === "plain")
+                            : setFilesTabContentViewMode
+                        }
+                      />
+                    )}
+                    {source && !previewable && (
+                      <span
+                        className="truncate text-xs text-muted"
+                        title={selectedPath}
+                      >
+                        {selectedPath}
+                      </span>
+                    )}
                     <div className="ml-auto flex items-center gap-1">
-                      {edit && (
-                        <button
-                          type="button"
-                          data-testid="files-tab-edit"
-                          onClick={edit}
-                          className="cursor-pointer rounded-md px-2 py-1 text-xs text-contrast hover:bg-interactive-hover"
-                        >
-                          {t(I18nKey.BUTTON$EDIT)}
-                        </button>
+                      {draft && (
+                        <>
+                          <button
+                            type="button"
+                            data-testid="files-tab-save"
+                            aria-label={t(I18nKey.BUTTON$SAVE)}
+                            title={t(I18nKey.BUTTON$SAVE)}
+                            disabled={draft.status === "saving"}
+                            onClick={() =>
+                              void saveFileDraft(editorId, queryClient)
+                            }
+                            className="cursor-pointer rounded-md p-1 text-contrast hover:bg-interactive-hover disabled:opacity-50"
+                          >
+                            <Save size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="files-tab-discard"
+                            aria-label={t(
+                              I18nKey.AUTOMATIONS$DETAIL$KV_DISCARD,
+                            )}
+                            title={t(I18nKey.AUTOMATIONS$DETAIL$KV_DISCARD)}
+                            disabled={draft.status === "saving"}
+                            onClick={() =>
+                              setDialog({
+                                path: selectedPath,
+                                id: editorId,
+                                action: "discard",
+                              })
+                            }
+                            className="cursor-pointer rounded-md p-1 text-contrast hover:bg-interactive-hover disabled:opacity-50"
+                          >
+                            <Undo2 size={15} />
+                          </button>
+                        </>
                       )}
                       {downloadableFile ? (
                         <button
@@ -384,10 +478,26 @@ function FilesTab() {
                       ) : null}
                     </div>
                   </div>
-                  <FileContentViewer
-                    path={selectedPath}
-                    viewMode={contentViewMode}
-                  />
+                  {!showDialog && errorMessage(draft) && (
+                    <p role="alert" className="p-2 text-sm text-danger">
+                      {errorMessage(draft)}
+                    </p>
+                  )}
+                  {editing && source ? (
+                    <Suspense fallback={t(I18nKey.FILES$LOADING_FILES)}>
+                      <WorkspaceEditor
+                        key={editorId}
+                        id={editorId}
+                        source={source}
+                      />
+                    </Suspense>
+                  ) : (
+                    <FileContentViewer
+                      path={selectedPath}
+                      viewMode={contentViewMode}
+                      draftText={draft?.text}
+                    />
+                  )}
                 </>
               ) : (
                 <NoFileSelectedMessage />
@@ -395,6 +505,31 @@ function FilesTab() {
             </section>
           </div>
         </>
+      )}
+      {showDialog && (
+        <FileDraftDialog
+          path={dialog.path}
+          error={dialog.action === "close" ? errorMessage(pending) : null}
+          saving={pending.status === "saving"}
+          onCancel={() => setDialog(null)}
+          onDiscard={() => {
+            useFileDrafts.getState().update(dialog.id, null);
+            if (dialog.action === "close") finishClose(dialog.path, dialog.id);
+            else {
+              setDialog(null);
+              // Refetch instead of restoring a stale baseline after an agent edit.
+              bumpWorkspaceMutationCounter();
+            }
+          }}
+          onSave={
+            dialog.action === "close"
+              ? async () => {
+                  if (await saveFileDraft(dialog.id, queryClient))
+                    finishClose(dialog.path, dialog.id);
+                }
+              : undefined
+          }
+        />
       )}
     </main>
   );

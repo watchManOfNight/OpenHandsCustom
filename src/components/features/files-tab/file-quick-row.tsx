@@ -11,6 +11,7 @@ interface FileQuickRowProps {
   selectedPath: string | null;
   onSelectFile: (path: string) => void;
   onCloseFile: (path: string) => void;
+  isDirty?: (path: string) => boolean;
   /** Whether the left-hand file tree is currently visible. */
   isTreeVisible: boolean;
   /** Toggle the visibility of the left-hand file tree. */
@@ -28,6 +29,7 @@ export function FileQuickRow({
   selectedPath,
   onSelectFile,
   onCloseFile,
+  isDirty,
   isTreeVisible,
   onToggleTree,
   actions,
@@ -95,6 +97,14 @@ export function FileQuickRow({
                   data-testid={`file-quick-row-item-${path}`}
                   className="flex min-w-0 max-w-40 items-center pl-2.5 pr-1 text-xs cursor-pointer text-inherit"
                 >
+                  {isDirty?.(path) && (
+                    <span
+                      role="img"
+                      data-testid={`file-dirty-${path}`}
+                      aria-label={t(I18nKey.AUTOMATION_SETUP$UNSAVED_CHANGES)}
+                      className="mr-1.5 size-2 shrink-0 rounded-full bg-contrast"
+                    />
+                  )}
                   <span className="truncate">{fileName}</span>
                 </button>
                 <button
