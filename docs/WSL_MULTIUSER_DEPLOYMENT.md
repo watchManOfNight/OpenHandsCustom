@@ -240,3 +240,13 @@ Windows 侧验证了 localhost 和用户子域名的 HTTP 连通性；实际登�
 6. 沙箱不能访问管理后端的控制凭据、Docker socket 或其他用户沙箱。
 7. 登出或切换账号后，不显示前一个用户在浏览器中缓存的数据。
 8. Casdoor、管理后端和沙箱重启后身份映射和持久化数据保持一致。
+
+## 用户沙箱中的 VS Code
+
+Agent Server 1.66.0 镜像已包含 code-server。沙箱启用 OH_ENABLE_VSCODE，
+并从 config/defaults.json 读取编辑器端口和路径。Canvas 会话右栏顶部的
+VS Code 按钮会在用户浏览器新标签页打开 IDE。
+HTTP 和 WebSocket 通过 Casdoor 网关转发至当前用户沙箱，编辑器端口不发布。
+编辑器和 Canvas 使用同一工作区，并共享该用户的浏览器 origin，因此仅安装可信扩展。
+编辑器随 Agent Server 启动，当前没有空闲回收。现有容器须重建并复用 workspace
+和 state 挂载，才能应用启用设置。

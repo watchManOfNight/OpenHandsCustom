@@ -145,6 +145,16 @@ function stripClientAuth(req, apiKey) {
   }
   req.headers["x-session-api-key"] = apiKey;
 }
+function isEditorPath(path) {
+  const prefix = defaults.paths.vscodeBasePath;
+  return path === prefix || path.startsWith(prefix + "/");
+}
+function editorRequest(req, url) {
+  // Preserve the prefix expected by the Agent Server editor auth adapter.
+  req.url = url.pathname + url.search;
+  req.headers["x-forwarded-host"] = url.host;
+  req.headers["x-forwarded-proto"] = url.protocol.slice(0, -1);
+}
 async function handler(req, res) {
   const url = requestUrl(req);
   if (url.origin === origin && url.pathname === "/health")
@@ -250,6 +260,17 @@ async function handler(req, res) {
   if (url.pathname === "/")
     return redirect(res, `${defaults.paths.canvasBasePath}/`);
   track(session, res);
+  if (isEditorPath(url.pathname)) {
+    const editorCookies = (req.headers.cookie ?? "")
+      .split(";")
+      .filter((part) => part.trim().startsWith("openhands_editor_"))
+      .join(";");
+    stripClientAuth(req, sandbox.apiKey);
+    req.headers.cookie = editorCookies;
+    editorRequest(req, url);
+    await proxy.web(req, res, { target: sandbox.editorTarget });
+    return;
+  }
   if (backendPath) {
     stripClientAuth(req, sandbox.apiKey);
     await proxy.web(req, res, { target: sandbox.target });
@@ -267,7 +288,7 @@ async function handler(req, res) {
       res.writeHead(response.status);
       return res.end(Buffer.from(await response.arrayBuffer()));
     }
-    const script = `<script>window.__AGENT_CANVAS_SESSION_API_KEY__=${scriptLiteral(sandbox.apiKey)};</script>`;
+    const script = `<script>window.__AGENT_CANVAS_SESSION_API_KEY__=${scriptLiteral(sandbox.apiKey)};window.__AGENT_CANVAS_VSCODE_BASE_PATH__=${scriptLiteral(defaults.paths.vscodeBasePath)};</script>`;
     const html = (await response.text()).replace(
       /<head(?:\s[^>]*)?>/i,
       (head) => head + script,
@@ -298,15 +319,27 @@ server.on("upgrade", (req, socket, head) => {
     if (
       !session ||
       req.headers.origin !== url.origin ||
-      !url.pathname.startsWith("/sockets/")
+      !(url.pathname.startsWith("/sockets/") || isEditorPath(url.pathname))
     ) {
       socket.end("HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n");
       return;
     }
     const sandbox = await sandboxes.ensure(session.tenantId, url.origin);
+    const editorCookies = (req.headers.cookie ?? "")
+      .split(";")
+      .filter((part) => part.trim().startsWith("openhands_editor_"))
+      .join(";");
     stripClientAuth(req, sandbox.apiKey);
+    req.headers.cookie = editorCookies;
     track(session, socket);
-    await proxy.ws(req, socket, { target: sandbox.target }, head);
+    const editor = isEditorPath(url.pathname);
+    if (editor) editorRequest(req, url);
+    await proxy.ws(
+      req,
+      socket,
+      { target: editor ? sandbox.editorTarget : sandbox.target },
+      head,
+    );
   })().catch(() => socket.destroy());
 });
 server.listen(8000, "0.0.0.0", () =>

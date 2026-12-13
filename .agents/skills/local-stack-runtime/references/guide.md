@@ -40,7 +40,7 @@ replacement for user authorization. Check mounts with
 isolation, sandbox recreation and service restart recovery without model spend.
 The deployment wrapper must wait for the temporary browser's CDP endpoint before
 starting that check; a successful `docker run -d` does not mean Chrome is ready.
-This local deployment does not yet run automation or expose the embedded editor.
+This local deployment does not yet run automation. Sandboxes enable bundled code-server through Agent Server. The authenticated gateway forwards the configured editor prefix and WebSockets to the current tenant editor port and forwards only editor cookies. Editor ports must remain private. Canvas HTML advertises the matching prefix. Recreate existing containers with their original workspace/state mounts to apply editor environment changes.
 
 
 Supported deployment environment variables:

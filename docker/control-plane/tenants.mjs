@@ -1,3 +1,4 @@
+import { readFileSync as readDefaults } from "node:fs";
 import { randomBytes } from "node:crypto";
 import {
   mkdirSync,
@@ -14,6 +15,10 @@ import {
   createSandboxContainerConfig,
   SANDBOX_ROOT_ACCESS,
 } from "../sandbox-mounts.mjs";
+
+const defaults = JSON.parse(
+  readDefaults(new URL("../../config/defaults.json", import.meta.url), "utf8"),
+);
 
 export class TenantSandboxes {
   #pending = new Map();
@@ -124,7 +129,9 @@ export class TenantSandboxes {
           "OH_CONVERSATIONS_PATH=/home/openhands/.openhands/conversations",
           `OH_WORKSPACE_PATH=${config.WorkingDir}`,
           "OH_BASH_EVENTS_DIR=/home/openhands/.openhands/bash_events",
-          "OH_ENABLE_VSCODE=false",
+          "OH_ENABLE_VSCODE=true",
+          `OH_VSCODE_PORT=${defaults.ports.vscode}`,
+          `OH_VSCODE_BASE_PATH=${defaults.paths.vscodeBasePath}`,
           "OH_EXTRA_PYTHON_PATH=/canvas-tools",
           `OH_WEB_URL=${origin}`,
           "LOG_LEVEL=WARNING",
@@ -163,7 +170,12 @@ export class TenantSandboxes {
         const response = await fetch(`${target}/health`, {
           signal: AbortSignal.timeout(1500),
         });
-        if (response.ok) return { target, apiKey: identity.apiKey };
+        if (response.ok)
+          return {
+            target,
+            editorTarget: `http://${name}:${defaults.ports.vscode}`,
+            apiKey: identity.apiKey,
+          };
       } catch {
         /* startup is asynchronous */
       }
